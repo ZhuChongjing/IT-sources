@@ -1,0 +1,115 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.header {
+    background: #333;
+    color: white;
+    padding: 10px;
+    text-align: center;
+}
+
+.content {
+    display: flex;
+    flex: 1;
+    padding: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 频道卡片 */
+.channel-card {
+    background: #f0f0f0; /* 默认灰色，表示未直播 */
+    border-radius: 10px;
+    padding: 15px;
+    color: #333;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* 频道卡片矩阵 */
+.channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3列 */
+    grid-template-rows: repeat(3, 1fr); /* 3行 */
+    gap: 10px; /* 卡片之间的间距 */
+    width: 80%; /* 控制矩阵的宽度 */
+    max-width: 800px; /* 最大宽度 */
+}
+
+/* 视频播放器 */
+.player-container {
+    display: none; /* 初始隐藏 */
+    width: 100%;
+    max-width: 800px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.channel-card.live {
+    background: #4CAF50; /* 绿色，表示正在直播 */
+    color: white; /* 文字颜色改为白色，以提高对比度 */
+}
+
+.channel-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 频道卡片内容 */
+.channel-id {
+    font-size: 12px;
+    color: inherit;
+    margin-bottom: 5px;
+}
+
+.channel-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.channel-host {
+    font-size: 12px;
+    color: inherit;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+#remoteVideo {
+    width: 100%;
+    display: block;
+}
+
+.stream-info {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-size: 14px;
+}
+
+/* 无频道时的提示 */
+.no-channels {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 10px;
+    color: #666;
+    grid-column: span 3; /* 跨3列显示 */
+}

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码破译大师</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 850px;
+            min-height: 80vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #3f5efb, #fc466b);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.4rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+        
+        .tagline {
+            font-weight: 300;
+            opacity: 0.9;
+            font-size: 1.1rem;
+            margin-top: 8px;
+        }
+        
+        .content {
+            display: flex;
+            flex: 1;
+            padding: 0;
+        }
+        
+        .setup-section, .game-section {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .setup-section {
+            width: 40%;
+            background: #f8f9fa;
+            border-right: 2px solid #e0e0e0;
+        }
+        
+        .game-section {
+            width: 60%;
+            background: white;
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #3f5efb;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #495057;
+        }
+        
+        input, button {
+            border-radius: 10px;
+            outline: none;
+            border: none;
+            padding: 12px 15px;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        input {
+            background: #fff;
+            border: 2px solid #dee2e6;
+            color: #495057;
+        }
+        
+        input:focus {
+            border-color: #3f5efb;
+            box-shadow: 0 0 0 3px rgba(63, 94, 251, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #3f5efb, #5c7cfa);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            box-shadow: 0 4px 6px rgba(63, 94, 251, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 12px rgba(63, 94, 251, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .password-inputs {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+        
+        .password-inputs input {
+            width: 17%;
+            height: 50px;
+            font-size: 1.6rem;
+            text-align: center;
+            border-radius: 10px;
+        }
+        
+        .hint {
+            background: #e8f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0 10px;
+            color: #1e3c72;
+            font-size: 0.95rem;
+            border-left: 4px solid #3f5efb;
+        }
+        
+        .hint ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .hint li {
+            margin-bottom: 5px;
+        }
+        
+        .attempts-counter {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            background: linear-gradient(90deg, #3f5efb, #5c7cfa);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .counter-box {
+            text-align: center;
+        }
+        
+        .counter-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .guess-area {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .guess-inputs {
+            display: flex;
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .guess-inputs input {
+            width: 17%;
+            margin-right: 3%;
+            height: 50px;
+            font-size: 1.6rem;
+            text-align: center;
+            border-radius: 10px;
+        }
+        
+        .submit-btn {
+            width: auto;
+            padding: 0 25px;
+            font-size: 1.1rem;
+            background: linear-gradient(90deg, #42e695, #3bb2b8);
+        }
+        
+        .attempts-history {
+            border: 2px solid #eaeaea;
+            border-radius: 12px;
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 300px;
+            background: #f9f9f9;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #5c7cfa;
+        }
+        
+        .history-attempt {
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+        }
+        
+        .history-label {
+            font-style: italic;
+            color: #6c757d;
+        }
+        
+        .result-msg {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-top: 20px;
+            min-height: 30px;
+            padding: 10px;
+            background: linear-gradient(90deg, #42e695, #3bb2b8);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .password-display {
+            display: flex;
+            margin-top: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hidden-password {
+            font-size: 2rem;
+            letter-spacing: 5px;
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            margin-right: 10px;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .show-password-btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            background: #6f42c1;
+            white-space: nowrap;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .setup-section, .game-section {
+                width: 100%;
+            }
+            
+            .setup-section {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+            
+            .password-inputs input {
+                width: 18%;
+                height: 45px;
+            }
+            
+            .guess-inputs input {
+                height: 45px;
+            }
+            
+            .show-password-btn {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 密码破译大师</h1>
+            <p class="tagline">设定密码，挑战好友的破译能力！</p>
+        </header>
+        
+        <div class="content">
+            <section class="setup-section">
+                <h2 class="section-title">设置密码</h2>
+                
+                <div class="input-group">
+                    <label for="password-length">密码长度 (1-5位数字)</label>
+                    <input type="number" id="password-length" min="1" max="5" value="3">
+                </div>
+                
+                <button id="set-length">设置密码长度</button>
+                
+                <div class="input-group">
+                    <label>创建密码</label>
+                    <div class="password-inputs" id="password-container"></div>
+                    <button id="set-password">确定密码</button>
+                </div>
+                
+                <div class="password-display" id="password-display-area" style="display: none;">
+                    <div class="hidden-password" id="masked-password">●●●</div>
+                    <button class="show-password-btn" id="show-password">显示密码</button>
+                </div>
+                
+                <div class="hint">
+                    <strong>游戏说明：</strong>
+                    <ul>
+                        <li>设置密码长度（1-5位数字）</li>
+                        <li>创建您需要对手破解的数字密码</li>
+                        <li>点击"确定密码"后密码会隐藏</li>
+                        <li>使用"显示密码"按钮可以查看设定密码</li>
+                        <li>在游戏区输入猜测，猜中全部数字获胜</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="game-section">
+                <h2 class="section-title">破解密码</h2>
+                
+                <div class="attempts-counter">
+                    <div class="counter-box">
+                        <div>破解尝试次数</div>
+                        <div class="counter-value" id="attempts-count">0</div>
+                    </div>
+                </div>
+                
+                <div class="game-area">
+                    <div class="guess-area">
+                        <div class="guess-inputs" id="guess-container"></div>
+                        <button class="submit-btn" id="submit-guess">破解</button>
+                    </div>
+                    
+                    <div class="result-msg" id="result-message"></div>
+                    
+                    <h3 style="margin: 15px 0 10px;">破解历史记录</h3>
+                    <div class="attempts-history" id="history-container">
+                        <div class="history-item">
+                            <span class="history-label">等待游戏开始...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <script>
+        // 游戏状态管理
+        const gameState = {
+            passwordLength: 3,
+            password: '',
+            attempts: 0,
+            gameStarted: false
+        };
+        
+        // DOM 元素引用
+        const passwordContainer = document.getElementById('password-container');
+        const passwordDisplayArea = document.getElementById('password-display-area');
+        const maskedPassword = document.getElementById('masked-password');
+        const guessContainer = document.getElementById('guess-container');
+        const historyContainer = document.getElementById('history-container');
+        const resultMessage = document.getElementById('result-message');
+        const attemptsCounter = document.getElementById('attempts-count');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            createPasswordInputs(gameState.passwordLength);
+            setupEventListeners();
+        });
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 设置密码长度
+            document.getElementById('set-length').addEventListener('click', () => {
+                const lengthInput = document.getElementById('password-length');
+                const length = parseInt(lengthInput.value);
+                
+                if (length >= 1 && length <= 5) {
+                    gameState.passwordLength = length;
+                    createPasswordInputs(length);
+                } else {
+                    alert('请输入1-5之间的数字');
+                    lengthInput.value = gameState.passwordLength;
+                }
+            });
+            
+            // 设置密码
+            document.getElementById('set-password').addEventListener('click', () => {
+                const inputs = passwordContainer.querySelectorAll('input');
+                let password = '';
+                
+                for (let i = 0; i < inputs.length; i++) {
+                    const value = inputs[i].value.trim();
+                    if (value === '' || isNaN(value)) {
+                        alert('请输入0-9之间的数字');
+                        inputs[i].focus();
+                        return;
+                    }
+                    password += value;
+                }
+                
+                if (password.length !== gameState.passwordLength) {
+                    alert(`请填写${gameState.passwordLength}位数字`);
+                    return;
+                }
+                
+                gameState.password = password;
+                gameState.gameStarted = true;
+                gameState.attempts = 0;
+                
+                // 隐藏输入框，显示密码显示区域
+                passwordContainer.style.display = 'none';
+                document.getElementById('set-password').style.display = 'none';
+                passwordDisplayArea.style.display = 'flex';
+                
+                // 设置初始星号显示
+                maskedPassword.textContent = '●'.repeat(gameState.passwordLength);
+                
+                // 初始化游戏区域
+                createGuessInputs(gameState.passwordLength);
+                historyContainer.innerHTML = '';
+                resultMessage.textContent = '';
+                attemptsCounter.textContent = gameState.attempts;
+                
+                // 添加初始历史记录
+                historyContainer.innerHTML = `<div class="history-item">
+                    <span class="history-label">游戏开始，密码已设置！</span>
+                </div>`;
+            });
+            
+            // 显示密码按钮
+            document.getElementById('show-password').addEventListener('click', function() {
+                if (maskedPassword.textContent === gameState.password) {
+                    maskedPassword.textContent = '●'.repeat(gameState.passwordLength);
+                    this.textContent = '显示密码';
+                } else {
+                    maskedPassword.textContent = gameState.password;
+                    this.textContent = '隐藏密码';
+                }
+            });
+            
+            // 提交猜测
+            document.getElementById('submit-guess').addEventListener('click', submitGuess);
+        }
+        
+        // 创建密码输入框
+        function createPasswordInputs(length) {
+            passwordContainer.innerHTML = '';
+            passwordContainer.style.display = 'flex';
+            document.getElementById('set-password').style.display = 'block';
+            passwordDisplayArea.style.display = 'none';
+            
+            for (let i = 0; i < length; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.maxLength = 1;
+                input.placeholder = '0';
+                passwordContainer.appendChild(input);
+            }
+        }
+        
+        // 创建猜测输入框
+        function createGuessInputs(length) {
+            guessContainer.innerHTML = '';
+            
+            for (let i = 0; i < length; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.maxLength = 1;
+                input.placeholder = '0';
+                input.dataset.index = i;
+                input.addEventListener('keyup', moveToNextInput);
+                guessContainer.appendChild(input);
+            }
+            
+            // 第一个输入框聚焦
+            if (guessContainer.firstChild) {
+                guessContainer.firstChild.focus();
+            }
+        }
+        
+        // 自动跳到下一个输入框
+        function moveToNextInput(e) {
+            const current = e.target;
+            const index = parseInt(current.dataset.index);
+            
+            if (current.value !== '' && index < gameState.passwordLength - 1) {
+                const nextInput = guessContainer.querySelector(`[data-index="${index + 1}"]`);
+                if (nextInput) nextInput.focus();
+            }
+            
+            // 允许按回车提交
+            if (e.key === 'Enter') {
+                submitGuess();
+            }
+        }
+        
+        // 提交猜测
+        function submitGuess() {
+            if (!gameState.gameStarted) {
+                alert('请先设置密码！');
+                return;
+            }
+            
+            const inputs = guessContainer.querySelectorAll('input');
+            let guess = '';
+            
+            // 验证输入
+            for (let i = 0; i < inputs.length; i++) {
+                const value = inputs[i].value.trim();
+                if (value === '' || isNaN(value)) {
+                    alert('请输入0-9之间的数字');
+                    inputs[i].focus();
+                    return;
+                }
+                guess += value;
+            }
+            
+            if (guess.length !== gameState.passwordLength) {
+                alert(`请填写${gameState.passwordLength}位数字`);
+                return;
+            }
+            
+            // 更新游戏状态
+            gameState.attempts++;
+            attemptsCounter.textContent = gameState.attempts;
+            
+            // 添加到历史记录
+            addToHistory(guess);
+            
+            // 检查是否猜中
+            if (guess === gameState.password) {
+                resultMessage.textContent = `🎉 恭喜！您在${gameState.attempts}次尝试后破解了密码！`;
+                resultMessage.style.background = 'linear-gradient(90deg, #42e695, #3bb2b8)';
+                gameState.gameStarted = false;
+            }
+            
+            // 清除输入框
+            inputs.forEach(input => input.value = '');
+            if (guessContainer.firstChild) {
+                guessContainer.firstChild.focus();
+            }
+        }
+        
+        // 添加到历史记录
+        function addToHistory(guess) {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            const attemptSpan = document.createElement('span');
+            attemptSpan.className = 'history-attempt';
+            attemptSpan.textContent = `第${gameState.attempts}次尝试: ${guess}`;
+            
+            historyItem.appendChild(attemptSpan);
+            
+            // 添加到历史记录顶部
+            historyContainer.insertBefore(historyItem, historyContainer.firstChild);
+        }
+    </script>
+</body>
+</html>

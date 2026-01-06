@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学生单位转换器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Marker Felt', 'Arial Rounded MT Bold', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background-color: #ff6b6b;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: 3px solid #ffd700;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 2.2em;
+            margin: 10px 0;
+            text-shadow: 2px 2px 0 #d35400;
+        }
+        
+        .subtitle {
+            color: #2c3e50;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+        
+        .app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 25px;
+            border: 4px solid #4fc3f7;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background-color: #81d4fa;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #01579b;
+            box-shadow: 0 4px 0 #4fc3f7;
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tab:hover {
+            background-color: #4fc3f7;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #29b6f6;
+        }
+        
+        .tab.active {
+            background-color: #29b6f6;
+            color: white;
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #4fc3f7;
+        }
+        
+        .tab i {
+            margin-right: 8px;
+            font-size: 1.3em;
+        }
+        
+        .converter-section {
+            background-color: rgba(236, 240, 241, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px dashed #4db6ac;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .section-title {
+            grid-column: span 2;
+            color: #0288d1;
+            font-weight: bold;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 3px solid #4db6ac;
+            padding-bottom: 10px;
+        }
+        
+        .unit-group {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .unit-group:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .unit-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #0097a7;
+            font-size: 1.1em;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #81d4fa;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background-color: #e1f5fe;
+            color: #2c3e50;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #0288d1;
+            box-shadow: 0 0 8px rgba(2, 136, 209, 0.5);
+        }
+        
+        .input-group {
+            grid-column: span 2;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 200px;
+        }
+        
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 rgba(0,0,0,0.2);
+        }
+        
+        .convert-btn {
+            background: linear-gradient(to right, #66bb6a, #43a047);
+            color: white;
+        }
+        
+        .convert-btn:hover {
+            background: linear-gradient(to right, #57a75a, #388e3c);
+        }
+        
+        .explain-btn {
+            background: linear-gradient(to right, #ffa726, #fb8c00);
+            color: white;
+        }
+        
+        .explain-btn:hover {
+            background: linear-gradient(to right, #f57c00, #e65100);
+        }
+        
+        .result-section {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 4px solid #aed581;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .result-title {
+            color: #2e7d32;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .result-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ff6d00;
+            margin: 20px 0;
+            transition: all 0.5s;
+            min-height: 60px;
+        }
+        
+        .formula-container {
+            background-color: #fffde7;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 6px solid #ffca28;
+            text-align: left;
+            display: none;
+            animation: reveal 0.6s ease-out;
+        }
+        
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .formula-title {
+            color: #ff6f00;
+            font-weight: bold;
+            margin: 0 0 15px 0;
+            font-size: 1.3em;
+            border-bottom: 2px solid #ffd54f;
+            padding-bottom: 10px;
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.3em;
+            line-height: 1.8;
+            border: 2px solid #ffe082;
+            background-color: white;
+            color: #d35400;
+        }
+        
+        .info-note {
+            font-size: 1.1em;
+            color: #7f8c8d;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        
+        .decoration {
+            position: absolute;
+            opacity: 0.08;
+            z-index: 1;
+            font-size: 10em;
+            pointer-events: none;
+        }
+        
+        .decoration.top-left { top: -40px; left: -30px; color: #ff7043; transform: rotate(-20deg); }
+        .decoration.top-right { top: -50px; right: -40px; color: #7e57c2; transform: rotate(15deg); }
+        .decoration.bottom-left { bottom: -60px; left: -20px; color: #26a69a; transform: rotate(10deg); }
+        .decoration.bottom-right { bottom: -70px; right: -30px; color: #ff6b6b; transform: rotate(-15deg); }
+        
+        .unit-highlight {
+            background-color: #4fc3f7;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 650px) {
+            .converter-section {
+                grid-template-columns: 1fr;
+            }
+            .section-title, .input-group {
+                grid-column: 1;
+            }
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            .result-display {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-exchange-alt"></i> 小学生单位转换器</h1>
+        <div class="subtitle">轻松学习单位转换的神奇工具</div>
+    </div>
+    
+    <div class="app-container">
+        <div class="tabs">
+            <button class="tab active" id="tabTemp"><i class="fas fa-temperature-high"></i> 温度</button>
+            <button class="tab" id="tabLength"><i class="fas fa-ruler"></i> 长度</button>
+            <button class="tab" id="tabWeight"><i class="fas fa-weight-hanging"></i> 重量</button>
+        </div>
+        
+        <div class="converter-section">
+            <div class="section-title">转换设置</div>
+            
+            <div class="unit-group">
+                <label class="unit-label">从哪个单位</label>
+                <select id="inputUnit">
+                    <option value="°C">摄氏度 (°C)</option>
+                    <option value="°F">华氏度 (°F)</option>
+                </select>
+            </div>
+            
+            <div class="unit-group">
+                <label class="unit-label">转换到哪个单位</label>
+                <select id="outputUnit">
+                    <option value="°F">华氏度 (°F)</option>
+                    <option value="°C">摄氏度 (°C)</option>
+                </select>
+            </div>
+            
+            <div class="unit-group input-group">
+                <label class="unit-label">输入数值</label>
+                <input type="number" id="inputValue" placeholder="请输入要转换的数值...">
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn convert-btn" id="convertBtn">
+                <i class="fas fa-sync-alt"></i> 开始转换
+            </button>
+            <button class="btn explain-btn" id="explainBtn">
+                <i class="fas fa-lightbulb"></i> 显示计算过程
+            </button>
+        </div>
+        
+        <div class="result-section">
+            <div class="result-title">转换结果:</div>
+            <div class="result-display" id="resultDisplay">等待转换中...</div>
+            
+            <div class="formula-container" id="formulaContainer">
+                <div class="formula-title">转换公式:</div>
+                <div class="formula" id="formulaText">
+                    <!-- 公式将在这里显示 -->
+                </div>
+            </div>
+            
+            <div class="info-note">
+                <i class="fas fa-info-circle"></i> 提示: 点击"显示计算过程"按钮了解单位的转换公式
+            </div>
+        </div>
+        
+        <!-- 装饰性元素 -->
+        <div class="decoration top-left"><i class="fas fa-temperature-high"></i></div>
+        <div class="decoration top-right"><i class="fas fa-ruler"></i></div>
+        <div class="decoration bottom-left"><i class="fas fa-weight-hanging"></i></div>
+        <div class="decoration bottom-right"><i class="fas fa-calculator"></i></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取页面元素
+            const tabTemp = document.getElementById('tabTemp');
+            const tabLength = document.getElementById('tabLength');
+            const tabWeight = document.getElementById('tabWeight');
+            const inputUnit = document.getElementById('inputUnit');
+            const outputUnit = document.getElementById('outputUnit');
+            const inputValue = document.getElementById('inputValue');
+            const convertBtn = document.getElementById('convertBtn');
+            const explainBtn = document.getElementById('explainBtn');
+            const resultDisplay = document.getElementById('resultDisplay');
+            const formulaContainer = document.getElementById('formulaContainer');
+            const formulaText = document.getElementById('formulaText');
+            
+            // 单位类型数据
+            const unitData = {
+                temp: {
+                    units: [
+                        {name: "摄氏度", symbol: "°C"},
+                        {name: "华氏度", symbol: "°F"}
+                    ],
+                    formulas: {
+                        // 从单位 -> 到单位: 公式描述
+                        "°C->°F": "华氏度(°F) = 摄氏度(°C) × 9/5 + 32",
+                        "°F->°C": "摄氏度(°C) = (华氏度(°F) - 32) × 5/9"
+                    }
+                },
+                length: {
+                    units: [
+                        {name: "米", symbol: "m"},
+                        {name: "厘米", symbol: "cm"},
+                        {name: "英尺", symbol: "ft"},
+                        {name: "英寸", symbol: "in"}
+                    ],
+                    formulas: {
+                        "m->cm": "厘米(cm) = 米(m) × 100",
+                        "cm->m": "米(m) = 厘米(cm) ÷ 100",
+                        "m->ft": "英尺(ft) ≈ 米(m) × 3.28084",
+                        "ft->m": "米(m) ≈ 英尺(ft) ÷ 3.28084",
+                        "cm->in": "英寸(in) ≈ 厘米(cm) ÷ 2.54",
+                        "in->cm": "厘米(cm) ≈ 英寸(in) × 2.54"
+                    }
+                },
+                weight: {
+                    units: [
+                        {name: "千克", symbol: "kg"},
+                        {name: "克", symbol: "g"},
+                        {name: "磅", symbol: "lb"}
+                    ],
+                    formulas: {
+                        "kg->g": "克(g) = 千克(kg) × 1000",
+                        "g->kg": "千克(kg) = 克(g) ÷ 1000",
+                        "kg->lb": "磅(lb) ≈ 千克(kg) × 2.20462",
+                        "lb->kg": "千克(kg) ≈ 磅(lb) ÷ 2.20462",
+                        "g->lb": "磅(lb) ≈ 克(g) ÷ 453.592",
+                        "lb->g": "克(g) ≈ 磅(lb) × 453.592"
+                    }
+                }
+            };
+            
+            // 当前状态
+            let currentType = 'temp';
+            let currentInputValue = '';
+            
+            // 单位类型切换
+            function switchType(type) {
+                currentType = type;
+                
+                // 更新标签状态
+                tabTemp.classList.toggle('active', type === 'temp');
+                tabLength.classList.toggle('active', type === 'length');
+                tabWeight.classList.toggle('active', type === 'weight');
+                
+                // 更新单位选项
+                updateUnitOptions();
+                
+                // 重置结果
+                resetConverter();
+            }
+            
+            // 更新单位选项
+            function updateUnitOptions() {
+                const units = unitData[currentType].units;
+                
+                // 清空选项
+                inputUnit.innerHTML = '';
+                outputUnit.innerHTML = '';
+                
+                // 添加新选项
+                units.forEach(unit => {
+                    const inputOption = document.createElement('option');
+                    inputOption.value = unit.symbol;
+                    inputOption.textContent = `${unit.name} (${unit.symbol})`;
+                    
+                    const outputOption = document.createElement('option');
+                    outputOption.value = unit.symbol;
+                    outputOption.textContent = `${unit.name} (${unit.symbol})`;
+                    
+                    inputUnit.appendChild(inputOption);
+                    outputUnit.appendChild(outputOption);
+                });
+                
+                // 设置合理默认值
+                if (currentType === 'temp') {
+                    inputUnit.value = '°C';
+                    outputUnit.value = '°F';
+                } else if (currentType === 'length') {
+                    inputUnit.value = 'm';
+                    outputUnit.value = 'cm';
+                } else {
+                    inputUnit.value = 'kg';
+                    outputUnit.value = 'g';
+                }
+            }
+            
+            // 执行单位转换
+            function convertUnits() {
+                currentInputValue = inputValue.value;
+                
+                if (currentInputValue === '') {
+                    resultDisplay.textContent = '请输入一个数值';
+                    resultDisplay.style.color = '#e74c3c';
+                    return;
+                }
+                
+                const inputNum = parseFloat(currentInputValue);
+                
+                if (isNaN(inputNum)) {
+                    resultDisplay.textContent = '请输入有效的数字';
+                    resultDisplay.style.color = '#e74c3c';
+                    return;
+                }
+                
+                const fromUnit = inputUnit.value;
+                const toUnit = outputUnit.value;
+                
+                if (fromUnit === toUnit) {
+                    resultDisplay.innerHTML = `${inputNum} ${toUnit} <span class="unit-highlight">(相同单位不需要转换)</span>`;
+                    resultDisplay.style.color = '#2e7d32';
+                } else {
+                    let result;
+                    
+                    // 根据不同单位类型计算
+                    if (currentType === 'temp') {
+                        if (fromUnit === '°C' && toUnit === '°F') {
+                            result = (inputNum * 9/5 + 32).toFixed(2);
+                        } else {
+                            result = ((inputNum - 32) * 5/9).toFixed(2);
+                        }
+                    } else if (currentType === 'length') {
+                        // 简化处理，使用几个常见转换系数
+                        if (fromUnit === 'm' && toUnit === 'cm') result = inputNum * 100;
+                        else if (fromUnit === 'cm' && toUnit === 'm') result = inputNum / 100;
+                        else if (fromUnit === 'm' && toUnit === 'ft') result = inputNum * 3.28084;
+                        else if (fromUnit === 'ft' && toUnit === 'm') result = inputNum / 3.28084;
+                        else if (fromUnit === 'cm' && toUnit === 'in') result = inputNum / 2.54;
+                        else if (fromUnit === 'in' && toUnit === 'cm') result = inputNum * 2.54;
+                        else result = inputNum; // 默认情况
+                    } else {
+                        // 重量转换
+                        if (fromUnit === 'kg' && toUnit === 'g') result = inputNum * 1000;
+                        else if (fromUnit === 'g' && toUnit === 'kg') result = inputNum / 1000;
+                        else if (fromUnit === 'kg' && toUnit === 'lb') result = inputNum * 2.20462;
+                        else if (fromUnit === 'lb' && toUnit === 'kg') result = inputNum / 2.20462;
+                        else if (fromUnit === 'g' && toUnit === 'lb') result = inputNum / 453.592;
+                        else if (fromUnit === 'lb' && toUnit === 'g') result = inputNum * 453.592;
+                        else result = inputNum; // 默认情况
+                    }
+                    
+                    resultDisplay.innerHTML = `<span class="unit-highlight">${result}</span> ${toUnit}`;
+                    resultDisplay.style.color = '#ff6d00';
+                }
+                
+                // 结果动画
+                resultDisplay.style.opacity = '0';
+                resultDisplay.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    resultDisplay.style.transition = 'all 0.5s';
+                    resultDisplay.style.opacity = '1';
+                    resultDisplay.style.transform = 'scale(1)';
+                }, 50);
+            }
+            
+            // 显示转换公式
+            function showFormula() {
+                if (inputValue.value === '') {
+                    alert('请先输入一个数值并点击"开始转换"按钮');
+                    return;
+                }
+                
+                const fromUnit = inputUnit.value;
+                const toUnit = outputUnit.value;
+                
+                if (fromUnit === toUnit) {
+                    formulaText.textContent = "相同单位不需要转换公式";
+                } else {
+                    const formulaKey = `${fromUnit}->${toUnit}`;
+                    const formulas = unitData[currentType].formulas;
+                    
+                    if (formulas[formulaKey]) {
+                        formulaText.textContent = formulas[formulaKey];
+                    } else {
+                        // 尝试反向公式
+                        const reverseKey = `${toUnit}->${fromUnit}`;
+                        if (formulas[reverseKey]) {
+                            formulaText.textContent = `暂无 ${fromUnit} 到 ${toUnit} 的直接公式\n\n可先转换为其他单位或使用: ${formulas[reverseKey]}`;
+                        } else {
+                            formulaText.textContent = "暂无此单位转换的公式信息";
+                        }
+                    }
+                }
+                
+                // 显示公式容器
+                formulaContainer.style.display = 'block';
+            }
+            
+            // 重置转换器
+            function resetConverter() {
+                inputValue.value = '';
+                resultDisplay.textContent = '等待转换中...';
+                resultDisplay.style.color = '#7f8c8d';
+                formulaContainer.style.display = 'none';
+            }
+            
+            // 事件监听
+            tabTemp.addEventListener('click', () => switchType('temp'));
+            tabLength.addEventListener('click', () => switchType('length'));
+            tabWeight.addEventListener('click', () => switchType('weight'));
+            
+            inputUnit.addEventListener('change', resetConverter);
+            outputUnit.addEventListener('change', resetConverter);
+            
+            inputValue.addEventListener('input', () => {
+                formulaContainer.style.display = 'none';
+            });
+            
+            convertBtn.addEventListener('click', convertUnits);
+            explainBtn.addEventListener('click', showFormula);
+            
+            // 输入框回车响应
+            inputValue.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    convertUnits();
+                }
+            });
+            
+            // 初始化
+            updateUnitOptions();
+        });
+    </script>
+</body>
+</html>

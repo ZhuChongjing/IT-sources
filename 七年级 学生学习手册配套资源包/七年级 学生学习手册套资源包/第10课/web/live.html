@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>开始直播</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/live.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>开始直播</h1>
+            <a href="index.html" class="back-button">返回首页</a>
+        </div>
+
+        <div class="input-panel">
+            <input type="text" id="streamName" placeholder="直播标题">
+            <input type="text" id="hostName" placeholder="主播名称">
+            <button id="startButton">开始直播</button>
+        </div>
+
+        <div class="control-panel" style="display: none;">
+            <button id="pauseButton">暂停直播</button>
+            <button id="switchCameraButton">切换摄像头</button>
+            <button id="exitButton">退出直播</button>
+        </div>
+
+        <div class="preview-panel">
+            <div class="video-container">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="status offline">未开播</div>
+            </div>
+            <div class="stream-info">
+                <span id="viewerCount">观众: 0</span>
+                <span id="duration">时长: 00:00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/live.js"></script>
+</body>
+</html>

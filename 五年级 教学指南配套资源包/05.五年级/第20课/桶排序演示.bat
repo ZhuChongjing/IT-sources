@@ -1,0 +1,1 @@
+start env\pythonw.exe pyc/tpx.pyc

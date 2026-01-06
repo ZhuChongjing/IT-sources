@@ -1,0 +1,10 @@
+python38.zip
+.
+
+Lib/site-packages
+libs
+tcl
+../env/pyc
+../第14课
+# Uncomment to run site.main() automatically
+import site

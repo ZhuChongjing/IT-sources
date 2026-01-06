@@ -1,0 +1,10 @@
+python38.zip
+.
+
+Lib/site-packages
+libs
+tcl
+../pyc
+../14-网络搜索系统
+# Uncomment to run site.main() automatically
+import site

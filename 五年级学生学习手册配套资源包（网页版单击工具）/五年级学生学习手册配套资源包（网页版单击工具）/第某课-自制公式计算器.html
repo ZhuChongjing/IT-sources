@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小数学家 - 自制公式解决生活问题</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif; }
+    body { background:#f0f2f5; padding:20px; color:#333; }
+    .header { text-align:center; margin-bottom:20px; }
+    .header h1 { font-size:2rem; color:#2c3e50; }
+    .subtitle { color:#7f8c8d; margin-top:5px; }
+    .app-container { max-width:800px; margin:0 auto; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+    .section-title { display:flex; align-items:center; font-size:1.2rem; color:#34495e; margin:20px 0 10px; }
+    .section-title i { margin-right:8px; }
+    .variables-container, .formula-container, .input-container { margin-bottom:20px; }
+    .variable-item, .formula-item { position:relative; background:#fafafa; border:1px solid #dfe6e9; border-radius:6px; padding:10px; margin-bottom:10px; }
+    .variables-grid, .formula-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+    .input-group { margin-bottom:10px; }
+    label { display:block; font-weight:600; margin-bottom:4px; }
+    input[type="text"], input[type="number"], textarea { width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; }
+    textarea { resize:vertical; min-height:60px; }
+    .error-message { color:#e74c3c; font-size:.85rem; margin-top:4px; display:none; }
+    .btn, .add-btn, .remove-btn, .calculate-btn { border:none; border-radius:4px; padding:8px 12px; font-size:.95rem; cursor:pointer; }
+    .add-btn { background:#2ecc71; color:#fff; margin-top:10px; }
+    .remove-btn { background:#e74c3c; color:#fff; position:absolute; top:10px; right:10px; }
+    .calculate-btn { background:#0984e3; color:#fff; width:100%; margin-top:10px; }
+    .reset-btn { background:#e67e22; color:#fff; width:100%; margin-top:10px; }
+    .results-container { margin-top:20px; }
+    .result-item { background:#ecf0f1; padding:10px; border-radius:4px; margin-bottom:10px; }
+    .result-header { font-weight:700; margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><i class="fas fa-calculator"></i> 小数学家</h1>
+    <p class="subtitle">自定义变量与公式，轻松解决生活中的数学问题</p>
+  </div>
+  <div class="app-container">
+    
+    <!-- 公式说明 -->
+    <div class="section-title"><i class="fas fa-info-circle"></i> 公式说明</div>
+    <textarea id="description" placeholder="在此输入对公式的整体说明，比如用途、背景…"></textarea>
+    
+    <!-- 定义变量 -->
+    <div class="section-title"><i class="fas fa-tags"></i> 定义变量</div>
+    <div class="variables-container" id="variablesList"></div>
+    <button class="add-btn" id="addVarBtn"><i class="fas fa-plus"></i> 添加变量</button>
+    
+    <!-- 定义公式 -->
+    <div class="section-title"><i class="fas fa-code"></i> 定义公式</div>
+    <div class="formula-container" id="formulaList"></div>
+    <button class="add-btn" id="addFormulaBtn"><i class="fas fa-plus"></i> 添加公式</button>
+    
+    <!-- 输入数据 -->
+    <div class="section-title"><i class="fas fa-keyboard"></i> 输入数据</div>
+    <div class="input-container" id="inputFields"></div>
+    
+    <!-- 操作按钮 -->
+    <button class="calculate-btn" id="calculateBtn"><i class="fas fa-play"></i> 开始计算</button>
+    <button class="reset-btn" id="resetBtn"><i class="fas fa-undo"></i> 重置</button>
+    
+    <!-- 结果展示 -->
+    <div class="results-container">
+      <h2 class="section-title"><i class="fas fa-chart-line"></i> 计算结果</h2>
+      <div id="resultsList"></div>
+    </div>
+  </div>
+  
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const storageKey = 'formulaCalculatorData';
+    
+    // 本地存储/读取
+    function saveToStorage(data) {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+    function loadFromStorage() {
+      try { return JSON.parse(localStorage.getItem(storageKey)); }
+      catch { return null; }
+    }
+
+    // DOM 引用
+    const descEl       = document.getElementById('description');
+    const varsList     = document.getElementById('variablesList');
+    const formsList    = document.getElementById('formulaList');
+    const inputsDiv    = document.getElementById('inputFields');
+    const resultsDiv   = document.getElementById('resultsList');
+    const addVarBtn    = document.getElementById('addVarBtn');
+    const addFormulaBtn= document.getElementById('addFormulaBtn');
+    const calcBtn      = document.getElementById('calculateBtn');
+    const resetBtn     = document.getElementById('resetBtn');
+
+    // 默认示例
+    const demo = {
+      description: '',
+      variables: [
+        {name:'length', unit:'cm'},
+        {name:'width',  unit:'cm'}
+      ],
+      formulas: [
+        {name:'周长', expr:'2*(length+width)', unit:'cm'},
+        {name:'面积', expr:'length*width',      unit:'cm²'}
+      ]
+    };
+
+    // 渲染函数
+    function renderDescription(text) {
+      descEl.value = text || '';
+      descEl.addEventListener('input', autoSave);
+    }
+    function renderVariables(arr) {
+      varsList.innerHTML = '';
+      arr.forEach(v => {
+        const item = document.createElement('div');
+        item.className = 'variable-item';
+        item.innerHTML = `
+          <div class="variables-grid">
+            <div>
+              <label>变量名</label>
+              <input class="var-name" type="text" value="${v.name}">
+              <div class="error-message"></div>
+            </div>
+            <div>
+              <label>单位（可选）</label>
+              <input class="var-unit" type="text" value="${v.unit}">
+            </div>
+            <button class="remove-btn"><i class="fas fa-trash"></i></button>
+          </div>`;
+        varsList.appendChild(item);
+        bindVarEvents(item);
+      });
+    }
+    function renderFormulas(arr) {
+      formsList.innerHTML = '';
+      arr.forEach(f => {
+        const item = document.createElement('div');
+        item.className = 'formula-item';
+        item.innerHTML = `
+          <div class="formula-grid">
+            <div>
+              <label>公式名称</label>
+              <input class="formula-name" type="text" value="${f.name}">
+            </div>
+            <div>
+              <label>计算表达式</label>
+              <input class="formula-expr" type="text" value="${f.expr}">
+            </div>
+            <div>
+              <label>结果单位（可选）</label>
+              <input class="formula-unit" type="text" value="${f.unit}">
+            </div>
+            <button class="remove-btn"><i class="fas fa-trash"></i></button>
+          </div>`;
+        formsList.appendChild(item);
+        bindFormEvents(item);
+      });
+    }
+    function renderInputs() {
+      inputsDiv.innerHTML = '';
+      collectVariables().forEach(v => {
+        const wrap = document.createElement('div');
+        wrap.className = 'input-group';
+        wrap.innerHTML = `
+          <label for="inp_${v.name}">${v.name}${v.unit?` (${v.unit})`:''}</label>
+          <input id="inp_${v.name}" type="number" placeholder="输入 ${v.name} ...">`;
+        inputsDiv.appendChild(wrap);
+      });
+    }
+
+    // 收集当前配置
+    function collectVariables() {
+      return Array.from(varsList.children).map(item => ({
+        name: item.querySelector('.var-name').value.trim(),
+        unit: item.querySelector('.var-unit').value.trim()
+      }));
+    }
+    function collectFormulas() {
+      return Array.from(formsList.children).map(item => ({
+        name: item.querySelector('.formula-name').value.trim(),
+        expr: item.querySelector('.formula-expr').value.trim(),
+        unit: item.querySelector('.formula-unit').value.trim()
+      }));
+    }
+
+    // 验证变量名合法性
+    function validateVariables() {
+      const vars = collectVariables();
+      const names = vars.map(v=>v.name);
+      let ok = true;
+      Array.from(varsList.children).forEach(item => {
+        const inp = item.querySelector('.var-name');
+        const err = item.querySelector('.error-message');
+        const n   = inp.value.trim();
+        let msg = '';
+        if (!/^[A-Za-z]\w*$/.test(n)) msg = '名称需以字母开头，仅含字母/数字/下划线';
+        else if (names.filter(x=>x===n).length>1) msg = '与其它变量重名';
+        if (msg) { err.textContent = msg; err.style.display = 'block'; ok = false; }
+        else    { err.textContent = '';  err.style.display = 'none'; }
+      });
+      return ok;
+    }
+
+    // 自动存储
+    function autoSave() {
+      saveToStorage({
+        description: descEl.value,
+        variables:   collectVariables(),
+        formulas:    collectFormulas()
+      });
+    }
+
+    // 事件绑定
+    function bindVarEvents(item) {
+      item.querySelector('.var-name')
+          .addEventListener('input', () => { validateVariables(); renderInputs(); autoSave(); });
+      item.querySelector('.var-unit')
+          .addEventListener('input', () => { renderInputs(); autoSave(); });
+      item.querySelector('.remove-btn')
+          .addEventListener('click', () => { item.remove(); validateVariables(); renderInputs(); autoSave(); });
+    }
+    function bindFormEvents(item) {
+      ['.formula-name','.formula-expr','.formula-unit'].forEach(sel => {
+        item.querySelector(sel)
+            .addEventListener('input', autoSave);
+      });
+      item.querySelector('.remove-btn')
+          .addEventListener('click', () => { item.remove(); autoSave(); });
+    }
+
+    // 初始化（localStorage→demo）
+    function initialize() {
+      let data = loadFromStorage();
+      if (!data) data = demo;
+      renderDescription(data.description);
+      renderVariables(data.variables);
+      renderFormulas(data.formulas);
+      renderInputs();
+      validateVariables();
+    }
+
+    // 按钮逻辑
+    addVarBtn.addEventListener('click', () => {
+      const arr = collectVariables(); arr.push({name:'',unit:''});
+      renderVariables(arr); renderInputs(); autoSave();
+    });
+    addFormulaBtn.addEventListener('click', () => {
+      const arr = collectFormulas(); arr.push({name:'',expr:'',unit:''});
+      renderFormulas(arr); autoSave();
+    });
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem(storageKey);
+      initialize();
+      alert('已重置到初始状态');
+    });
+    calcBtn.addEventListener('click', () => {
+      resultsDiv.innerHTML = '';
+      if (!validateVariables()) {
+        alert('请先修正变量错误');
+        return;
+      }
+      const vars = {};
+      for (let {name} of collectVariables()) {
+        const val = parseFloat(document.getElementById('inp_' + name).value);
+        if (isNaN(val)) {
+          alert(`请输入变量 ${name} 的数值`);
+          return;
+        }
+        vars[name] = val;
+      }
+      collectFormulas().forEach(({name,expr,unit}) => {
+        if (!name || !expr) return;
+        let result, proc;
+        try {
+          const fn     = new Function(...Object.keys(vars), `return ${expr};`);
+          result       = fn(...Object.values(vars));
+          proc         = `${name} = ${expr}\n→ 计算得 ${result}`;
+        } catch(e) {
+          proc = '公式有误：' + e.message;
+        }
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.innerHTML = `
+          <div class="result-header">${name}</div>
+          <div>结果：<strong>${result!==undefined? result:'—'}</strong> ${unit||''}</div>
+          <pre style="margin-top:6px;">${proc}</pre>`;
+        resultsDiv.appendChild(div);
+      });
+    });
+
+    initialize();
+  });
+  </script>
+</body>
+</html>

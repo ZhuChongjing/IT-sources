@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汉诺塔游戏</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .game-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .tower {
+            width: 150px;
+            height: 200px;
+            margin: 0 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .tower::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 180px;
+            background-color: #8B4513;
+            z-index: 1;
+        }
+        
+        .tower::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            width: 100px;
+            height: 10px;
+            background-color: #8B4513;
+            z-index: 1;
+        }
+        
+        .disk {
+            height: 20px;
+            margin: 2px 0;
+            border-radius: 10px;
+            z-index: 2;
+            position: relative;
+            transition: transform 0.3s;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .moves-counter {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        
+        .message {
+            font-size: 18px;
+            color: #d9534f;
+            height: 27px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>汉诺塔游戏</h1>
+    <div class="moves-counter">移动次数: <span id="moves">0</span></div>
+    <div class="message" id="message"></div>
+    
+    <div class="game-container">
+        <div class="tower" id="tower1" onclick="selectTower(1)"></div>
+        <div class="tower" id="tower2" onclick="selectTower(2)"></div>
+        <div class="tower" id="tower3" onclick="selectTower(3)"></div>
+    </div>
+    
+    <div class="controls">
+        <button onclick="resetGame(3)">3层</button>
+        <button onclick="resetGame(4)">4层</button>
+        <button onclick="resetGame(5)">5层</button>
+        <button onclick="resetGame(6)">6层</button>
+        <button onclick="resetGame(7)">7层</button>
+    </div>
+    
+    <script>
+        let towers = [[], [], []];
+        let selectedTower = null;
+        let moves = 0;
+        const diskColors = ['#FF5252', '#FF4081', '#E040FB', '#7C4DFF', '#536DFE', '#448AFF', '#40C4FF'];
+        
+        function resetGame(disks) {
+            towers = [[], [], []];
+            selectedTower = null;
+            moves = 0;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('message').textContent = '';
+            
+            // 创建盘子
+            for (let i = disks; i > 0; i--) {
+                towers[0].push(i);
+            }
+            
+            renderTowers();
+        }
+        
+        function renderTowers() {
+            for (let i = 1; i <= 3; i++) {
+                const towerElement = document.getElementById(`tower${i}`);
+                towerElement.innerHTML = '';
+                
+                // 添加柱子
+                towerElement.appendChild(document.createElement('div'));
+                towerElement.appendChild(document.createElement('div'));
+                
+                // 添加盘子
+                towers[i-1].forEach(diskSize => {
+                    const disk = document.createElement('div');
+                    disk.className = 'disk';
+                    disk.style.width = `${diskSize * 20 + 40}px`;
+                    disk.style.backgroundColor = diskColors[diskSize - 1];
+                    disk.setAttribute('data-size', diskSize);
+                    towerElement.appendChild(disk);
+                });
+            }
+        }
+        
+        function selectTower(towerNum) {
+            const towerIndex = towerNum - 1;
+            
+            if (selectedTower === null) {
+                // 选择第一个柱子
+                if (towers[towerIndex].length > 0) {
+                    selectedTower = towerIndex;
+                    highlightTower(towerNum, true);
+                }
+            } else {
+                // 选择第二个柱子进行移动
+                if (selectedTower === towerIndex) {
+                    // 取消选择
+                    highlightTower(towerNum, false);
+                    selectedTower = null;
+                } else {
+                    // 尝试移动
+                    if (isValidMove(selectedTower, towerIndex)) {
+                        moveDisk(selectedTower, towerIndex);
+                    } else {
+                        document.getElementById('message').textContent = '无效移动！';
+                        setTimeout(() => {
+                            document.getElementById('message').textContent = '';
+                        }, 1000);
+                    }
+                    highlightTower(selectedTower + 1, false);
+                    selectedTower = null;
+                }
+            }
+        }
+        
+        function highlightTower(towerNum, highlight) {
+            const tower = document.getElementById(`tower${towerNum}`);
+            if (highlight) {
+                tower.style.boxShadow = '0 0 15px #4CAF50';
+            } else {
+                tower.style.boxShadow = '';
+            }
+        }
+        
+        function isValidMove(from, to) {
+            if (towers[from].length === 0) return false;
+            
+            const diskToMove = towers[from][towers[from].length - 1];
+            
+            if (towers[to].length === 0) return true;
+            
+            const topDiskOnTarget = towers[to][towers[to].length - 1];
+            
+            return diskToMove < topDiskOnTarget;
+        }
+        
+        function moveDisk(from, to) {
+            const disk = towers[from].pop();
+            towers[to].push(disk);
+            moves++;
+            document.getElementById('moves').textContent = moves;
+            renderTowers();
+            
+            // 检查是否获胜
+            if (towers[1].length === 0 && towers[2].length === 0) {
+                // 所有盘子都在第三根柱子上
+                document.getElementById('message').textContent = `恭喜你赢了！用了 ${moves} 步。`;
+            } else if (towers[0].length === 0 && towers[1].length === 0) {
+                // 所有盘子都在第二根柱子上
+                document.getElementById('message').textContent = `恭喜你赢了！用了 ${moves} 步。`;
+            }
+        }
+        
+        // 初始化游戏
+        resetGame(3);
+    </script>
+</body>
+</html>

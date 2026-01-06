@@ -1,0 +1,102 @@
+.input-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.input-panel input {
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-size: 16px;
+}
+
+.input-panel button,
+.control-panel button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 4px;
+    background: #4CAF50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.input-panel button:hover,
+.control-panel button:hover {
+    background: #45a049;
+}
+
+.control-panel {
+    display: none; /* 默认隐藏 */
+    gap: 10px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.control-panel button {
+    flex: 1;
+}
+
+#pauseButton { background: #2196F3; }
+#pauseButton:hover { background: #1976D2; }
+
+#switchCameraButton { background: #FF9800; }
+#switchCameraButton:hover { background: #F57C00; }
+
+#exitButton { background: #f44336; }
+#exitButton:hover { background: #d32f2f; }
+
+.preview-panel {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+#localVideo {
+    width: 100%;
+    display: block;
+}
+
+.status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.status.offline {
+    background-color: #e74c3c;
+}
+
+.status.online {
+    background-color: #2ecc71;
+}
+
+.stream-info {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+} 

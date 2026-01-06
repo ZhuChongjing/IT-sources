@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紧凑参数设计 | 算法效率比较器</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1c1e35, #2c3e50);
+            color: #ecf0f1;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: rgba(30, 40, 65, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .panel-title svg {
+            margin-right: 10px;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 0;
+        }
+        
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        
+        .input-row label {
+            flex: 0 0 40%;
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+        
+        .input-row input {
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+        
+        input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.25);
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            height: 40px;
+        }
+        
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.5);
+            background: rgba(0, 0, 0, 0.35);
+        }
+        
+        .operation-times {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 5px;
+        }
+        
+        .operation-times label {
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .operation-times input {
+            text-align: center;
+            padding: 8px 10px;
+        }
+        
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 10px;
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .result-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        
+        .method-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1.15rem;
+        }
+        
+        .iterative {
+            border-left: 4px solid #3498db;
+            padding-left: 12px;
+        }
+        
+        .gauss {
+            border-left: 4px solid #2ecc71;
+            padding-left: 12px;
+        }
+        
+        .comparison {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 1.15rem;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+        }
+        
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .explanation {
+            margin-top: 30px;
+            padding: 22px;
+            background: rgba(30, 40, 65, 0.8);
+            border-radius: 12px;
+            margin-top: 40px;
+        }
+        
+        .explanation h2 {
+            color: #3498db;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.5rem;
+        }
+        
+        .algorithms {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 18px;
+        }
+        
+        .algorithm-card {
+            padding: 18px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+        }
+        
+        .algorithm-card h3 {
+            color: #3498db;
+            margin-bottom: 14px;
+            font-size: 1.2rem;
+        }
+        
+        pre {
+            background: rgba(30, 40, 65, 0.9);
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            margin-bottom: 14px;
+            border-left: 3px solid #3498db;
+            font-size: 0.9rem;
+        }
+        
+        .efficiency {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+        }
+        
+        .efficiency div {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            flex: 1;
+            margin: 0 5px;
+            font-size: 0.9rem;
+        }
+        
+        .efficiency h4 {
+            color: #2ecc71;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        
+        .performance-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #f39c12;
+            font-size: 0.9rem;
+        }
+        
+        .performance-info h3 {
+            color: #f39c12;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+        
+        /* 动画效果 */
+        .result-card, .algorithm-card, .panel {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 500px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .operation-times {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .compact-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            margin-top: 15px;
+            padding-top: 15px;
+        }
+        
+        .compact-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #3498db;
+        }
+        
+        .compact-title svg {
+            margin-right: 10px;
+        }
+        
+        .counter-display {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            text-align: center;
+            color: #bbb;
+        }
+        
+        .counter-display span {
+            color: #3498db;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>算法效率比较器</h1>
+            <p class="subtitle">直观比较累加计算与高斯求和两种算法在不同条件下的性能差异</p>
+        </header>
+        
+        <div class="content">
+            <!-- 左侧：用户输入 -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8.5 5.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm5 6a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zM5 7.5a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5z"/>
+                        <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5V2zm2-1a1 1 0 0 0-1 1v12.566l4.723-2.482a.5.5 0 0 1 .554 0L13 14.566V2a1 1 0 0 0-1-1H4z"/>
+                    </svg>
+                    参数设置
+                </h2>
+                
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="startRange">起始数字</label>
+                        <input type="number" id="startRange" value="1" min="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="endRange">结束数字</label>
+                        <input type="number" id="endRange" value="10000" min="2">
+                    </div>
+                </div>
+                
+                <div class="counter-display">
+                    计算范围：<span id="rangeCounter">1 - 10000</span>（共 <span id="countDisplay">10000</span> 个数）
+                </div>
+                
+                <div class="compact-section">
+                    <div class="compact-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5zm1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0zM1.5 4h13a.5.5 0 0 1 .5.5v1.616L8.129 7.948a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5z"/>
+                        </svg>
+                        操作时间设置（纳秒）
+                    </div>
+                    
+                    <div class="operation-times">
+                        <div class="input-group">
+                            <label for="addTime">加法时间</label>
+                            <input type="number" id="addTime" value="1" min="0.1" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="multiplyTime">乘法时间</label>
+                            <input type="number" id="multiplyTime" value="3" min="0.1" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="divideTime">除法时间</label>
+                            <input type="number" id="divideTime" value="4" min="0.1" step="0.1">
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="calculateBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: text-top; margin-right: 8px;">
+                        <path d="M6 .5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3H6v-3ZM5 4v-.5a.5.5 0 0 0-1 0V4H1.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5H4v8.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V6h2.5a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5H11v-.5a.5.5 0 0 0-1 0V4H5Zm8 1v12.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V5h8ZM5 3.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1h-5a.5.5 0 0 0-.5.5Z"/>
+                    </svg>
+                    比较算法效率
+                </button>
+                
+                <div class="performance-info">
+                    <h3>性能分析小贴士</h3>
+                    <p>高斯求和法的时间复杂度为常数级(O(1))，而累加计算随数据规模线性增长(O(n))</p>
+                    <p>输入较大的结束数字，可以更明显地看到两种方法的性能差异</p>
+                </div>
+            </div>
+            
+            <!-- 右侧：结果图表 -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 0h1v16H0V0zm1 15h15v1H1v-1z"/>
+                        <path fill-rule="evenodd" d="M14 3H2v12h12V3zM2 2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H2z"/>
+                        <path fill-rule="evenodd" d="M4 7.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0-6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm-3 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z"/>
+                    </svg>
+                    效率对比结果
+                </h2>
+                
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+                
+                <div class="results">
+                    <div class="result-card iterative">
+                        <div class="method-title">累加计算方法</div>
+                        <div>操作次数：<span id="iterativeOperations">9,999</span></div>
+                        <div>执行时间：<span id="iterativeTime">9,999</span> 纳秒</div>
+                        <div>时间复杂度：O(n)</div>
+                    </div>
+                    
+                    <div class="result-card gauss">
+                        <div class="method-title">高斯求和法</div>
+                        <div>操作次数：<span id="gaussOperations">3</span></div>
+                        <div>执行时间：<span id="gaussTime">8</span> 纳秒</div>
+                        <div>时间复杂度：O(1)</div>
+                    </div>
+                    
+                    <div class="comparison">
+                        高斯方法比累加方法快 <span id="speedDifference" class="highlight">1,249</span> 倍！
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 算法说明部分 -->
+        <div class="explanation">
+            <h2>算法原理与效率分析</h2>
+            
+            <div class="algorithms">
+                <div class="algorithm-card">
+                    <h3>累加计算 (迭代法)</h3>
+                    <p>此方法使用循环从起始数到结束数依次相加。</p>
+                    <p><strong>实现方式:</strong></p>
+                    <pre>function iterativeSum(start, end) {
+    let sum = 0;
+    for (let i = start; i <= end; i++) {
+        sum += i; // 每次迭代执行一次加法
+    }
+    return sum;
+}</pre>
+                    <div class="efficiency">
+                        <div>
+                            <h4>时间复杂度</h4>
+                            <p>O(n)</p>
+                        </div>
+                        <div>
+                            <h4>操作次数</h4>
+                            <p>n - 1 次加法</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="algorithm-card">
+                    <h3>高斯求和公式法</h3>
+                    <p>利用数学公式直接计算结果，无需循环。</p>
+                    <p><strong>计算公式:</strong></p>
+                    <p>S = (首项 + 末项) × 项数 ÷ 2</p>
+                    <pre>function gaussianSum(start, end) {
+    const n = end - start + 1;        // 计算项数
+    const sum = (start + end) * n / 2; // 执行1次加法、1次乘法、1次除法
+    return sum;
+}</pre>
+                    <div class="efficiency">
+                        <div>
+                            <h4>时间复杂度</h4>
+                            <p>O(1)</p>
+                        </div>
+                        <div>
+                            <h4>操作次数</h4>
+                            <p>3次操作（1加，1乘，1除）</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 算法效率比较器 | 通过对比理解时间复杂度的重要性</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 初始化图表
+        let comparisonChart = null;
+        
+        // 初始化图表函数
+        function initChart() {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            
+            if (comparisonChart) {
+                comparisonChart.destroy();
+            }
+            
+            comparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['累加计算', '高斯求和'],
+                    datasets: [{
+                        label: '执行时间 (纳秒)',
+                        data: [9999, 8],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(46, 204, 113, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(46, 204, 113, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '执行时间 (纳秒)',
+                                color: '#ecf0f1'
+                            },
+                            ticks: {
+                                color: '#ecf0f1',
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#ecf0f1'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '两种算法执行时间对比',
+                            color: '#ecf0f1',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 40, 65, 0.9)',
+                            titleColor: '#3498db',
+                            bodyColor: '#ecf0f1',
+                            borderColor: 'rgba(52, 152, 219, 0.5)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `执行时间: ${context.parsed.y.toLocaleString()} 纳秒`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+        
+        // 获取DOM元素
+        const calculateBtn = document.getElementById('calculateBtn');
+        const startRange = document.getElementById('startRange');
+        const endRange = document.getElementById('endRange');
+        const addTime = document.getElementById('addTime');
+        const multiplyTime = document.getElementById('multiplyTime');
+        const divideTime = document.getElementById('divideTime');
+        const rangeCounter = document.getElementById('rangeCounter');
+        const countDisplay = document.getElementById('countDisplay');
+        
+        const iterativeOperations = document.getElementById('iterativeOperations');
+        const iterativeTime = document.getElementById('iterativeTime');
+        const gaussOperations = document.getElementById('gaussOperations');
+        const gaussTime = document.getElementById('gaussTime');
+        const speedDifference = document.getElementById('speedDifference');
+        
+        // 更新范围计数器
+        function updateRangeCounter() {
+            const start = parseInt(startRange.value) || 1;
+            const end = parseInt(endRange.value) || 10000;
+            const count = Math.max(0, end - start + 1);
+            
+            rangeCounter.textContent = `${start} - ${end}`;
+            countDisplay.textContent = count.toLocaleString();
+        }
+        
+        // 计算按钮事件处理
+        function calculate() {
+            // 初始化图表（确保在计算前图表已创建）
+            if (!comparisonChart) {
+                initChart();
+            }
+            
+            // 获取输入值
+            const start = parseInt(startRange.value);
+            const end = parseInt(endRange.value);
+            const addTimeValue = parseFloat(addTime.value);
+            const multiplyTimeValue = parseFloat(multiplyTime.value);
+            const divideTimeValue = parseFloat(divideTime.value);
+            
+            // 验证输入
+            if (isNaN(start) || isNaN(end) || end < start) {
+                alert('错误：结束值必须大于起始值');
+                return;
+            }
+            
+            // 更新范围显示
+            updateRangeCounter();
+            
+            // 计算项数
+            const n = end - start + 1;
+            
+            // 计算累加方法的操作次数和时间
+            const iterativeOperationsCount = Math.max(0, n - 1); // n-1次加法
+            const iterativeTotalTime = iterativeOperationsCount * addTimeValue;
+            
+            // 计算高斯方法的操作次数和时间
+            const gaussOperationsCount = 3; // 1次加法，1次乘法，1次除法
+            const gaussTotalTime = 
+                addTimeValue +       // (首项 + 末项)
+                multiplyTimeValue +  // 乘以项数
+                divideTimeValue;     // 除以2
+            
+            // 计算效率差异
+            const speedDiff = iterativeTotalTime > 0 ? 
+                             (iterativeTotalTime / gaussTotalTime).toFixed(0) : 
+                             '∞';
+            
+            // 更新UI
+            iterativeOperations.textContent = iterativeOperationsCount.toLocaleString();
+            iterativeTime.textContent = iterativeTotalTime.toLocaleString();
+            gaussOperations.textContent = gaussOperationsCount;
+            gaussTime.textContent = gaussTotalTime.toLocaleString();
+            speedDifference.textContent = speedDiff;
+            
+            // 更新图表
+            comparisonChart.data.datasets[0].data = [
+                iterativeTotalTime, 
+                gaussTotalTime
+            ];
+            comparisonChart.update();
+        }
+        
+        // 初始计算
+        window.addEventListener('load', function() {
+            initChart();
+            updateRangeCounter();
+            calculate();
+            
+            // 为输入添加事件监听器
+            startRange.addEventListener('change', calculate);
+            endRange.addEventListener('change', calculate);
+            addTime.addEventListener('change', calculate);
+            multiplyTime.addEventListener('change', calculate);
+            divideTime.addEventListener('change', calculate);
+            
+            calculateBtn.addEventListener('click', calculate);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>种子数量计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Marker Felt', 'Arial Rounded MT Bold', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #1b5e20;
+            text-shadow: 2px 2px 0 #a5d6a7;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #388e3c;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #81c784;
+        }
+        
+        .app-container:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(to right, #66bb6a, #43a047);
+        }
+        
+        .section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #4caf50;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            background: #f1f8e9;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px dashed #a5d6a7;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            color: #1b5e20;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #81c784;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        .formula-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .formula-container {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #81c784;
+            position: relative;
+        }
+        
+        .formula-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .formula-label {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #1b5e20;
+        }
+        
+        .hint-btn {
+            background: #ffd54f;
+            color: #5d4037;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hint-btn:hover {
+            background: #ffb300;
+            transform: scale(1.1);
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #66bb6a, #43a047);
+            color: white;
+            font-size: 1.3rem;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+            justify-content: center;
+        }
+        
+        .calculate-btn:hover {
+            background: linear-gradient(to right, #57a75a, #388e3c);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.1);
+        }
+        
+        .steps-hint-btn {
+            background: linear-gradient(to right, #ff9800, #f57c00);
+            color: white;
+            font-size: 1.3rem;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+            justify-content: center;
+        }
+        
+        .steps-hint-btn:hover {
+            background: linear-gradient(to right, #ef6c00, #e65100);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+        }
+        
+        .steps-hint-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.1);
+        }
+        
+        .results-container {
+            background: #f1f8e9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 3px solid #81c784;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 1.6rem;
+            color: #1b5e20;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            border-left: 5px solid #4caf50;
+        }
+        
+        .result-header {
+            font-size: 1.3rem;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #e65100;
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 8px;
+            background: #fff8e1;
+            text-align: center;
+        }
+        
+        .calculation-process {
+            background: #fffde7;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #ffd54f;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+        
+        .seed-decoration {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .seed-1 { top: 15px; left: 20px; transform: rotate(-15deg); color: #4caf50; }
+        .seed-2 { top: 35px; right: 40px; transform: rotate(10deg); color: #388e3c; }
+        .seed-3 { bottom: 25px; left: 30px; transform: rotate(5deg); color: #2e7d32; }
+        .seed-4 { bottom: 40px; right: 20px; transform: rotate(-10deg); color: #1b5e20; }
+        
+        .footer {
+            text-align: center;
+            color: #388e3c;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        
+        .var-highlight {
+            background-color: #4caf50;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+            padding: 10px;
+            border-radius: 8px;
+            background: #ffebee;
+        }
+        
+        .hint-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .hint-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            position: relative;
+            border: 4px solid #ffd54f;
+        }
+        
+        .hint-title {
+            font-size: 1.6rem;
+            color: #5d4037;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .hint-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .hint-example {
+            background: #fffde7;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            border: 2px dashed #ffb300;
+            font-size: 1rem;
+        }
+        
+        .close-btn {
+            background: #5d4037;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: block;
+            margin: 15px auto 0;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #3e2723;
+            transform: scale(1.05);
+        }
+        
+        .step-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        
+        .step-number {
+            background: #4caf50;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-seedling"></i> 种子数量计算器</h1>
+        <p class="subtitle">输入组号(N)和计算公式，轻松计算种子数量！</p>
+    </div>
+    
+    <div class="app-container">
+        <div class="seed-decoration seed-1"><i class="fas fa-seedling"></i></div>
+        <div class="seed-decoration seed-2"><i class="fas fa-seedling"></i></div>
+        <div class="seed-decoration seed-3"><i class="fas fa-seedling"></i></div>
+        <div class="seed-decoration seed-4"><i class="fas fa-seedling"></i></div>
+        
+        <div class="section">
+            <div class="section-title">
+                <i class="fas fa-calculator"></i> 输入组号
+            </div>
+            <div class="input-group">
+                <label for="groupNumber">请输入组号 (N):</label>
+                <input type="number" id="groupNumber" min="1" max="100" placeholder="例如: 5">
+                <p class="note">提示：N 表示第几组，必须是大于0的整数</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">
+                <i class="fas fa-code"></i> 输入计算公式
+            </div>
+            
+            <div class="formula-inputs">
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <div class="formula-label">第N组的种子数 (m) =</div>
+                        <button class="hint-btn" id="hintBtn1">?</button>
+                    </div>
+                    <input type="text" id="formulaM" placeholder="输入计算第N组种子数的公式">
+                </div>
+                
+                <div class="formula-container">
+                    <div class="formula-header">
+                        <div class="formula-label">总种子数 (s) =</div>
+                        <button class="hint-btn" id="hintBtn2">?</button>
+                    </div>
+                    <input type="text" id="formulaS" placeholder="输入计算总种子数的公式">
+                </div>
+            </div>
+            
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-triangle"></i> 公式错误，请检查公式格式！
+            </div>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="calculate-btn" id="calculateBtn">
+                <i class="fas fa-calculator"></i> 计算种子数量
+            </button>
+            
+            <button class="steps-hint-btn" id="stepsHintBtn">
+                <i class="fas fa-lightbulb"></i> 解题步骤提示
+            </button>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <h2 class="result-title">计算结果</h2>
+            
+            <div class="result-item">
+                <div class="result-header">
+                    <i class="fas fa-calculator"></i> 第 <span id="resultN" class="var-highlight">N</span> 组的种子数 (m)
+                </div>
+                <div class="result-value" id="resultM">0</div>
+                <div class="calculation-process" id="processM">
+                    // 计算过程将显示在这里
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-header">
+                    <i class="fas fa-calculator"></i> 到第 <span id="resultN2" class="var-highlight">N</span> 组的总种子数 (s)
+                </div>
+                <div class="result-value" id="resultS">0</div>
+                <div class="calculation-process" id="processS">
+                    // 计算过程将显示在这里
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 第N组种子数公式提示 -->
+    <div class="hint-popup" id="hintPopup1">
+        <div class="hint-content">
+            <h2 class="hint-title">第N组种子数公式提示</h2>
+            <div class="hint-text">
+                <p>在这个公式中，你需要计算第N组的种子数量(m)。</p>
+                <p>公式应该使用变量 <span class="var-highlight">N</span> 表示组号。</p>
+                <p>公式示例：</p>
+                <div class="hint-example">
+                    // 基本公式<br>
+                    m = N * 2 + 1<br><br>
+                    
+                    // 解释：<br>
+                    // 每组种子数是组号的2倍加1<br>
+                    // 例如：<br>
+                    // 第1组: 1 * 2+1 = 3颗种子<br>
+                    // 第2组: 2 * 2+1 = 5颗种子<br>
+                    // 第3组: 3 * 2+1 = 7颗种子
+                </div>
+                <p>你可以尝试不同的公式，比如：</p>
+                <div class="hint-example">
+                    m = N * 3<br>
+                    m = N * N + 2<br>
+                    m = 5 * N - 1
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeHint(1)">关闭提示</button>
+        </div>
+    </div>
+    
+    <!-- 总种子数公式提示 -->
+    <div class="hint-popup" id="hintPopup2">
+        <div class="hint-content">
+            <h2 class="hint-title">总种子数公式提示</h2>
+            <div class="hint-text">
+                <p>在这个公式中，你需要计算到第N组的总种子数量(s)。</p>
+                <p>公式可以使用：</p>
+                <ul>
+                    <li>变量 <span class="var-highlight">N</span> 表示组号</li>
+                    <li>变量 <span class="var-highlight">m</span> 表示第N组的种子数</li>
+                </ul>
+                <p>公式示例：</p>
+                <div class="hint-example">
+                    // 基本公式<br>
+                    s = N * (3 + m) / 2<br><br>
+                    
+                    // 解释：<br>
+                    // 总种子数 = 组号 × (3 + 本组种子数) ÷ 2<br>
+                    // 例如当N=1, m=3时：<br>
+                    // s = 1 * (3 + 3) / 2 = 3<br>
+                    // 当N=2, m=5时：<br>
+                    // s = 2 * (3 + 5) / 2 = 8
+                </div>
+                <p>你可以尝试不同的公式，比如：</p>
+                <div class="hint-example">
+                    s = N * m / 2<br>
+                    s = (N * (N + 1)) / 2 * 2.5<br>
+                    s = m * N - 2
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeHint(2)">关闭提示</button>
+        </div>
+    </div>
+    
+    <!-- 解题步骤提示 -->
+    <div class="hint-popup" id="stepsHintPopup">
+        <div class="hint-content">
+            <h2 class="hint-title">解题步骤提示</h2>
+            <div class="hint-text">
+                <p>解题需要按照以下步骤进行：</p>
+                
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div>输入要求解的组数 <span class="var-highlight">n</span></div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div>用公式 <span class="var-highlight">m = n × 2 + 1</span>，计算第 n 小组的种子数 m</div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div>用公式 <span class="var-highlight">s = n × (3 + m) ÷ 2</span>，计算一共分发的种子数 s</div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <div>输出 m 的值和 s 的值</div>
+                </div>
+                
+                <div class="hint-example">
+                    // 解题示例（当 n = 1 时）：<br>
+                    1. 输入 n = 1<br>
+                    2. 计算 m = 1 × 2 + 1 = 3<br>
+                    3. 计算 s = 1 × (3 + 3) ÷ 2 = 3<br>
+                    4. 输出结果: m = 3, s = 3
+                </div>
+                
+                <div class="hint-example">
+                    // 解题示例（当 n = 2 时）：<br>
+                    1. 输入 n = 2<br>
+                    2. 计算 m = 2 × 2 + 1 = 5<br>
+                    3. 计算 s = 2 × (3 + 5) ÷ 2 = 8<br>
+                    4. 输出结果: m = 5, s = 8
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeHint(3)">关闭提示</button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>种子数量计算器 © 2023 | 学习数学，探索自然！</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取页面元素
+            const groupNumberInput = document.getElementById('groupNumber');
+            const formulaMInput = document.getElementById('formulaM');
+            const formulaSInput = document.getElementById('formulaS');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const stepsHintBtn = document.getElementById('stepsHintBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultN = document.getElementById('resultN');
+            const resultN2 = document.getElementById('resultN2');
+            const resultM = document.getElementById('resultM');
+            const resultS = document.getElementById('resultS');
+            const processM = document.getElementById('processM');
+            const processS = document.getElementById('processS');
+            const errorMessage = document.getElementById('errorMessage');
+            const hintBtn1 = document.getElementById('hintBtn1');
+            const hintBtn2 = document.getElementById('hintBtn2');
+            const hintPopup1 = document.getElementById('hintPopup1');
+            const hintPopup2 = document.getElementById('hintPopup2');
+            const stepsHintPopup = document.getElementById('stepsHintPopup');
+            
+            // 计算按钮事件
+            calculateBtn.addEventListener('click', function() {
+                // 计算前隐藏结果
+                resultsContainer.style.display = 'none';
+                calculateSeeds();
+            });
+            
+            // 输入变化时隐藏结果
+            groupNumberInput.addEventListener('input', function() {
+                resultsContainer.style.display = 'none';
+            });
+            
+            formulaMInput.addEventListener('input', function() {
+                resultsContainer.style.display = 'none';
+            });
+            
+            formulaSInput.addEventListener('input', function() {
+                resultsContainer.style.display = 'none';
+            });
+            
+            // 提示按钮事件
+            hintBtn1.addEventListener('click', function() {
+                hintPopup1.style.display = 'flex';
+            });
+            
+            hintBtn2.addEventListener('click', function() {
+                hintPopup2.style.display = 'flex';
+            });
+            
+            // 解题步骤提示按钮事件
+            stepsHintBtn.addEventListener('click', function() {
+                stepsHintPopup.style.display = 'flex';
+            });
+            
+            function calculateSeeds() {
+                // 隐藏错误信息
+                errorMessage.style.display = 'none';
+                
+                // 获取组号
+                const n = parseInt(groupNumberInput.value);
+                
+                // 验证组号
+                if (isNaN(n) || n <= 0) {
+                    showError("请输入有效的组号（大于0的整数）");
+                    return;
+                }
+                
+                // 验证公式是否填写
+                if (!formulaMInput.value.trim()) {
+                    showError("请填写计算第N组种子数的公式");
+                    return;
+                }
+                
+                if (!formulaSInput.value.trim()) {
+                    showError("请填写计算总种子数的公式");
+                    return;
+                }
+                
+                // 更新结果中的组号显示
+                resultN.textContent = n;
+                resultN2.textContent = n;
+                
+                try {
+                    // 获取公式
+                    const formulaM = formulaMInput.value;
+                    const formulaS = formulaSInput.value;
+                    
+                    // 计算第N组的种子数 (m)
+                    const m = calculateFormula(formulaM, n);
+                    resultM.textContent = m;
+                    
+                    // 生成计算过程
+                    processM.textContent = `计算第 ${n} 组的种子数 (m):\n`;
+                    processM.textContent += `公式: m = ${formulaM}\n`;
+                    processM.textContent += `代入: m = ${formulaM.replace(/N/g, n)}\n`;
+                    processM.textContent += `计算: m = ${m}`;
+                    
+                    // 计算总种子数 (s)
+                    const s = calculateFormula(formulaS, n, m);
+                    resultS.textContent = s.toFixed(2);
+                    
+                    // 生成计算过程
+                    processS.textContent = `计算到第 ${n} 组的总种子数 (s):\n`;
+                    processS.textContent += `公式: s = ${formulaS}\n`;
+                    processS.textContent += `代入: s = ${formulaS.replace(/N/g, n).replace(/m/g, m)}\n`;
+                    processS.textContent += `计算: s = ${s.toFixed(2)}`;
+                    
+                    // 显示结果
+                    resultsContainer.style.display = 'block';
+                    
+                    // 添加动画效果
+                    resultM.style.transform = 'scale(1.1)';
+                    resultS.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        resultM.style.transition = 'transform 0.3s';
+                        resultS.style.transition = 'transform 0.3s';
+                        resultM.style.transform = 'scale(1)';
+                        resultS.style.transform = 'scale(1)';
+                    }, 300);
+                    
+                } catch (e) {
+                    showError("公式错误: " + e.message);
+                }
+            }
+            
+            function calculateFormula(formula, n, m = null) {
+                // 替换公式中的变量
+                let expression = formula
+                    .replace(/N/g, n.toString())
+                    .replace(/m/g, m !== null ? m.toString() : 'm');
+                
+                // 处理特殊数学函数
+                expression = expression
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/pow\(/g, 'Math.pow(')
+                    .replace(/log\(/g, 'Math.log(');
+                
+                // 安全计算表达式
+                try {
+                    // 使用Function构造函数更安全
+                    return (new Function('return ' + expression))();
+                } catch (e) {
+                    throw new Error("无法计算公式: " + expression);
+                }
+            }
+            
+            function showError(message) {
+                errorMessage.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                errorMessage.style.display = 'block';
+                resultsContainer.style.display = 'none';
+            }
+        });
+        
+        function closeHint(num) {
+            if (num === 1) document.getElementById('hintPopup1').style.display = 'none';
+            if (num === 2) document.getElementById('hintPopup2').style.display = 'none';
+            if (num === 3) document.getElementById('stepsHintPopup').style.display = 'none';
+        }
+        
+        // 点击弹出框外部关闭
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('hint-popup')) {
+                event.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

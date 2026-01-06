@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流程图编辑器</title>
+<style>
+/* —— 布局与基础视觉 —— */
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{background:linear-gradient(135deg,#f5f7fa 0%,#e4e7eb 100%);padding:20px;min-height:100vh;color:#333}
+.container{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:300px 1fr;gap:20px}
+header{grid-column:1/-1;text-align:center;padding:20px 10px;background:#fff;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+h1{font-size:2.2rem;margin-bottom:6px;background:linear-gradient(90deg,#3498db,#2ecc71);-webkit-background-clip:text;background-clip:text;color:transparent}
+.description{color:#7f8c8d;font-size:1.05rem}
+/* —— 面板 —— */
+.editor-panel{background:#fff;border-radius:10px;padding:25px 22px;box-shadow:0 4px 15px rgba(0,0,0,.08);border-top:4px solid #3498db;height:fit-content}
+.panel-title{font-size:1.3rem;color:#2c3e50;margin-bottom:18px;border-bottom:2px solid #f0f3f5;padding-bottom:8px}
+.form-group{margin-bottom:20px}
+label{display:block;margin-bottom:6px;font-weight:600;color:#34495e}
+input,textarea{width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:8px;font-size:1rem;background:#f9fbfd;transition:.3s}
+input:focus,textarea:focus{border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,.2);background:#fff;outline:none}
+button{border:none;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:600;transition:.3s;width:100%;padding:13px 18px;color:#fff;box-shadow:0 4px 10px rgba(52,152,219,.3)}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(52,152,219,.4)}
+#updateFlowchart{background:linear-gradient(135deg,#3498db 0%,#2ecc71 100%)}
+/* —— 预览 —— */
+.preview-section{margin-top:24px;background:#e8f5e9;border-left:4px solid #2ecc71;border-radius:8px;padding:18px}
+.preview-title{font-size:1.15rem;color:#2c3e50;margin-bottom:10px}
+.preview-box{background:#fff;padding:16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.preview-item{display:flex;border-bottom:1px solid #eee;padding:6px 0 8px}
+.preview-item:last-child{border-bottom:none}
+.preview-label{min-width:90px;font-weight:600;color:#3498db}
+/* —— 导出/重置 —— */
+.export-options{display:flex;gap:10px;margin-top:18px}
+.export-options button{flex:1}
+.btn-secondary{background:linear-gradient(135deg,#3498db 0%,#9b59b6 100%)}
+.btn-warning{background:linear-gradient(135deg,#e74c3c 0%,#f39c12 100%)}
+/* —— 流程图区 —— */
+.flowchart-container{background:#fff;border-radius:10px;padding:25px;box-shadow:0 4px 15px rgba(0,0,0,.08);border-top:4px solid #2ecc71;min-height:800px;overflow:auto}
+#flowchart{min-height:750px}
+/* —— 文本样式 —— */
+.node-text{fill:#fff;font-weight:600;font-size:15px;pointer-events:none}
+.branch-label{fill:#2c3e50;font-weight:600;font-size:14px}
+.node{cursor:default}
+@media(max-width:768px){.container{grid-template-columns:1fr}.export-options{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>流程图编辑器</h1>
+  <p class="description">可视化编辑并实时渲染分支结构流程图</p>
+</header>
+
+<!-- ===== 左侧面板 ===== -->
+<div class="editor-panel">
+  <h2 class="panel-title">节点配置</h2>
+  <div class="form-group">
+      <label for="inputLabel">输入标签：</label>
+      <input id="inputLabel" type="text" value="输入身高">
+  </div>
+  <div class="form-group">
+      <label for="condition">判断条件：</label>
+      <input id="condition" type="text" value="身高 &lt; 120 厘米">
+  </div>
+  <div class="form-group">
+      <label for="trueBranch">是（条件为真）：</label>
+      <textarea id="trueBranch" rows="2">可以购买半价票，5 元</textarea>
+  </div>
+  <div class="form-group">
+      <label for="falseBranch">否（条件为假）：</label>
+      <textarea id="falseBranch" rows="2">需要购买全价票，10 元</textarea>
+  </div>
+  <button id="updateFlowchart">更新流程图</button>
+
+  <!-- 预览 -->
+  <div class="preview-section">
+    <h3 class="preview-title">流程图预览</h3>
+    <div class="preview-box">
+      <div class="preview-item"><span class="preview-label">开始</span><span>流程图开始</span></div>
+      <div class="preview-item"><span class="preview-label">输入：</span><span id="pInput">输入身高</span></div>
+      <div class="preview-item"><span class="preview-label">判断：</span><span id="pCond">身高 &lt; 120 厘米</span></div>
+      <div class="preview-item"><span class="preview-label">是：</span><span id="pTrue">可以购买半价票，5 元</span></div>
+      <div class="preview-item"><span class="preview-label">否：</span><span id="pFalse">需要购买全价票，10 元</span></div>
+      <div class="preview-item"><span class="preview-label">结束</span><span>流程图结束</span></div>
+    </div>
+  </div>
+
+  <!-- 导出 / 重置 -->
+  <div class="export-options">
+    <button class="btn-secondary" id="exportPNG">导出 PNG</button>
+    <button class="btn-warning" id="reset">重置默认</button>
+  </div>
+</div>
+
+<!-- ===== 右侧流程图 ===== -->
+<div class="flowchart-container">
+  <h2 class="panel-title">流程图显示</h2>
+  <svg id="flowchart" width="100%" height="750"></svg>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+
+/* —— dom 助手 —— */
+const $=id=>document.getElementById(id);
+const flowchart=$('flowchart');
+const inputs={
+  inputLabel:$('inputLabel'),
+  condition :$('condition'),
+  trueBranch:$('trueBranch'),
+  falseBranch:$('falseBranch')
+};
+const previews={
+  input :$('pInput'),
+  cond  :$('pCond'),
+  true  :$('pTrue'),
+  false :$('pFalse')
+};
+const defaultVal={
+  inputLabel:'输入身高',
+  condition :'身高 < 120 厘米',
+  trueBranch:'可以购买半价票，5 元',
+  falseBranch:'需要购买全价票，10 元'
+};
+
+/* —— 绘图工具 —— */
+function arrowDefs(){
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const marker=document.createElementNS('http://www.w3.org/2000/svg','marker');
+  marker.setAttribute('id','arrow');marker.setAttribute('orient','auto');
+  marker.setAttribute('markerWidth','10');marker.setAttribute('markerHeight','7');
+  marker.setAttribute('refX','9');marker.setAttribute('refY','3.5');
+  const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  poly.setAttribute('points','0 0,10 3.5,0 7');poly.setAttribute('fill','#2c3e50');
+  marker.appendChild(poly);defs.appendChild(marker);flowchart.appendChild(defs);
+}
+/* 文字（内联基准对齐，导出 PNG 不会失效） */
+function drawText(x,y,str,cls='node-text'){
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',x);t.setAttribute('y',y);
+  t.setAttribute('text-anchor','middle');
+  t.setAttribute('alignment-baseline','middle');        // 关键
+  t.setAttribute('dominant-baseline','middle');         // 关键
+  t.setAttribute('class',cls);t.textContent=str;
+  flowchart.appendChild(t);
+}
+/* 圆角矩形 */
+function roundRect(x,y,w,h,color,text){
+  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);
+  r.setAttribute('rx',15);r.setAttribute('ry',15);r.setAttribute('fill',color);r.setAttribute('class','node');
+  flowchart.appendChild(r);drawText(x+w/2,y+h/2,text);
+}
+/* 平行四边形 */
+function para(x,y,w,h,color,text){
+  const s=20;
+  const pts=[[x+s,y],[x+w,y],[x+w-s,y+h],[x,y+h]].map(p=>p.join(',')).join(' ');
+  const p=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  p.setAttribute('points',pts);p.setAttribute('fill',color);p.setAttribute('class','node');
+  flowchart.appendChild(p);drawText(x+w/2,y+h/2,text);
+}
+/* 菱形 */
+function diamond(x,y,w,h,color,text){
+  const hw=w/2,hh=h/2;
+  const pts=[[x+hw,y],[x+w,y+hh],[x+hw,y+h],[x,y+hh]].map(p=>p.join(',')).join(' ');
+  const p=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  p.setAttribute('points',pts);p.setAttribute('fill',color);p.setAttribute('class','node');
+  flowchart.appendChild(p);drawText(x+hw,y+hh,text);
+  return{top:{x:x+hw,y:y},right:{x:x+w,y:y+hh},bottom:{x:x+hw,y:y+h},left:{x:x,y:y+hh}};
+}
+/* 折线 */
+function elbow(x1,y1,x2,y2,mode='H2V',label=null,arrow=true){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  let d='',lx,ly;
+  if(mode==='H2V'){d=`M ${x1} ${y1} L ${x2} ${y1} L ${x2} ${y2}`;lx=(x1+x2)/2;ly=y1-10;}
+  else {d=`M ${x1} ${y1} L ${x1} ${y2} L ${x2} ${y2}`;lx=x1;ly=(y1+y2)/2-4;}
+  path.setAttribute('d',d);path.setAttribute('stroke','#2c3e50');path.setAttribute('stroke-width',2);
+  path.setAttribute('fill','none');if(arrow)path.setAttribute('marker-end','url(#arrow)');flowchart.appendChild(path);
+  if(label)drawText(lx,ly,label,'branch-label');
+}
+/* 直线 */
+function straight(x1,y1,x2,y2,arrow=true){
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M ${x1} ${y1} L ${x2} ${y2}`);
+  p.setAttribute('stroke','#2c3e50');p.setAttribute('stroke-width',2);p.setAttribute('fill','none');
+  if(arrow)p.setAttribute('marker-end','url(#arrow)');flowchart.appendChild(p);
+}
+
+/* —— 主绘制 —— */
+function draw(){
+  flowchart.innerHTML='';arrowDefs();
+
+  const nW=180,nH=70,dW=400,dH=140,vGap=100,hGap=250;
+  const centerX=flowchart.clientWidth/2;
+
+  const startY=50;
+  roundRect(centerX-nW/2,startY,nW,nH,'#2ecc71','开始');
+
+  const inY=startY+vGap;
+  para(centerX-nW/2,inY,nW,nH,'#3498db',inputs.inputLabel.value);
+
+  const decY=inY+vGap;
+  const dec=diamond(centerX-dW/2,decY,dW,dH,'#3498db',inputs.condition.value);
+
+  const branchY=decY+dH+vGap;
+  const tX=centerX-hGap-nW/2, fX=centerX+hGap-nW/2;
+  para(tX,branchY,nW,nH,'#3498db',inputs.trueBranch.value);
+  para(fX,branchY,nW,nH,'#3498db',inputs.falseBranch.value);
+
+  const endY=branchY+nH+vGap;
+  roundRect(centerX-nW/2,endY,nW,nH,'#2ecc71','结束');
+
+  /* 连线 */
+  straight(centerX,startY+nH,centerX,inY);                    // 开始→输入
+  straight(centerX,inY+nH,dec.top.x,dec.top.y);               // 输入→判断
+  elbow(dec.left.x,dec.left.y,tX+nW/2,branchY,'H2V','是');    // 判断→是
+  elbow(dec.right.x,dec.right.y,fX+nW/2,branchY,'H2V','否');  // 判断→否
+
+  /* 输出→汇合 (缩短竖线) */
+  const joinOffset=40;                                        // 竖线长度(可调整)
+  const joinY=branchY+nH+joinOffset;
+  elbow(tX+nW/2,branchY+nH,tX+nW/2,joinY,'V2H',null,false);
+  elbow(fX+nW/2,branchY+nH,fX+nW/2,joinY,'V2H',null,false);
+  straight(tX+nW/2,joinY,fX+nW/2,joinY,false);                // 水平汇合
+  straight(centerX,joinY,centerX,endY,true);                  // 汇合→结束
+}
+
+/* —— 交互 —— */
+function syncPreview(){
+  previews.input.textContent=inputs.inputLabel.value;
+  previews.cond .textContent=inputs.condition.value;
+  previews.true .textContent=inputs.trueBranch.value;
+  previews.false.textContent=inputs.falseBranch.value;
+}
+$('updateFlowchart').onclick =()=>{syncPreview();draw();};
+$('reset').onclick =()=>{
+  Object.keys(defaultVal).forEach(k=>inputs[k].value=defaultVal[k]);syncPreview();draw();
+};
+/* 导出 PNG */
+$('exportPNG').onclick =()=>{
+  const svgStr=new XMLSerializer().serializeToString(flowchart);
+  const canvas=document.createElement('canvas');
+  canvas.width=flowchart.clientWidth;canvas.height=flowchart.clientHeight;
+  const ctx=canvas.getContext('2d');
+  const img=new Image();
+  img.onload=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+    const a=document.createElement('a');a.download='流程图.png';a.href=canvas.toDataURL('image/png');a.click();
+  };
+  img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svgStr)));
+};
+/* 按输入实时更新预览 */
+Object.values(inputs).forEach(el=>el.addEventListener('input',syncPreview));
+window.addEventListener('resize',draw);
+
+/* 初始化 */
+syncPreview();draw();
+
+});
+</script>
+</body>
+</html>

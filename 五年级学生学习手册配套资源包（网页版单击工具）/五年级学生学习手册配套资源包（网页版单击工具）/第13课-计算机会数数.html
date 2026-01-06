@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #3498db, #9b59b6);
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .control-panel {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .control-type {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .control-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .control-option input {
+            width: auto;
+        }
+        
+        .range-control, .count-control {
+            display: none;
+        }
+        
+        .active-control {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 12px 0;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #generateBtn {
+            background: #27ae60;
+            color: white;
+        }
+        
+        #generateBtn:hover {
+            background: #219653;
+        }
+        
+        #resetBtn {
+            background: #e67e22;
+            color: white;
+        }
+        
+        #resetBtn:hover {
+            background: #d35400;
+        }
+        
+        .output-area {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .output-title {
+            color: #2c3e50;
+            font-size: 1.2rem;
+        }
+        
+        #sequenceInfo {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            max-width: 250px;
+            text-align: right;
+        }
+        
+        .sequence-display {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+            font-family: monospace;
+            font-size: 1rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+        
+        .info-text {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+        
+        .relation-hint {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+        
+        .symbol {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1rem;
+        }
+        
+        .validation-icon {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            font-size: 18px;
+        }
+        
+        .valid-icon {
+            color: #27ae60;
+            display: none;
+        }
+        
+        .error-icon {
+            color: #e74c3c;
+            display: none;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>数字序列生成器</h1>
+        </header>
+        
+        <div class="control-panel">
+            <div class="card">
+                <h2>序列设置</h2>
+                <div class="form-group">
+                    <label for="startValue">起始数值：</label>
+                    <input type="number" id="startValue" value="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="relation">与前一个数的关系：</label>
+                    <textarea id="relation" rows="2" placeholder="例如: n + 1 或 n * 2"></textarea>
+                    <div class="relation-hint">
+                        <span>小提示:</span> <span class="symbol">n</span> <span>表示前一个数</span>
+                    </div>
+                    <div class="validation-icon valid-icon">✓</div>
+                    <div class="validation-icon error-icon">✗</div>
+                    <div class="error-message" id="expressionError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>序列长度控制：</label>
+                    <div class="control-type">
+                        <div class="control-option">
+                            <input type="radio" id="countType" name="controlType" value="count" checked>
+                            <label for="countType">按次数</label>
+                        </div>
+                        <div class="control-option">
+                            <input type="radio" id="rangeType" name="controlType" value="range">
+                            <label for="rangeType">按范围</label>
+                        </div>
+                    </div>
+                    
+                    <div class="count-control active-control">
+                        <label for="countValue">生成序列项数：</label>
+                        <input type="number" id="countValue" min="1" max="200" value="100">
+                        <p class="info-text">设置要生成的序列项数 (1-200)</p>
+                    </div>
+                    
+                    <div class="range-control">
+                        <label for="maxValue">最大值限制：</label>
+                        <input type="number" id="maxValue" min="1" value="100">
+                        <p class="info-text">设置序列的最大值</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="animationSpeed">动画速度：</label>
+                    <select id="animationSpeed">
+                        <option value="500">慢速</option>
+                        <option value="300" selected>中速</option>
+                        <option value="100">快速</option>
+                        <option value="50">极速</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>操作控制</h2>
+                <div class="button-group">
+                    <button id="generateBtn">生成序列</button>
+                    <button id="resetBtn">重置</button>
+                </div>
+                
+                <div style="margin-top: 20px; background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                    <h3>表达式使用说明</h3>
+                    <ul style="font-size: 0.9rem; padding-left: 20px; margin-top: 10px;">
+                        <li>使用 <strong>n</strong> 表示前一个数</li>
+                        <li>支持空格：例如 <code>n + 3</code> 也可以写成 <code>n+3</code></li>
+                        <li>基本运算符：+ - * /</li>
+                        <li>幂运算：<code>n ​**​ 2</code>（n的平方）</li>
+                        <li>常用函数：<code>Math.sqrt(n)</code>（平方根）</li>
+                        <li>示例：<code>n * 3 + 1</code>, <code>n / 2 - 5</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="output-area">
+            <div class="output-header">
+                <h2 class="output-title">生成的序列</h2>
+                <div id="sequenceInfo">等待生成序列</div>
+            </div>
+            <div class="sequence-display" id="sequenceOutput">序列将在这里显示...</div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const startValue = document.getElementById('startValue');
+            const relation = document.getElementById('relation');
+            const countValue = document.getElementById('countValue');
+            const maxValue = document.getElementById('maxValue');
+            const animationSpeed = document.getElementById('animationSpeed');
+            const generateBtn = document.getElementById('generateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const sequenceOutput = document.getElementById('sequenceOutput');
+            const sequenceInfo = document.getElementById('sequenceInfo');
+            const expressionError = document.getElementById('expressionError');
+            const validIcon = document.querySelector('.valid-icon');
+            const errorIcon = document.querySelector('.error-icon');
+            const controlTypeRadios = document.querySelectorAll('input[name="controlType"]');
+            const countControl = document.querySelector('.count-control');
+            const rangeControl = document.querySelector('.range-control');
+            
+            // 当前表达式是否有效
+            let expressionIsValid = false;
+            
+            // 初始显示控制类型的元素
+            function initControlTypes() {
+                const selectedValue = document.querySelector('input[name="controlType"]:checked').value;
+                if (selectedValue === 'count') {
+                    countControl.classList.add('active-control');
+                    rangeControl.classList.remove('active-control');
+                } else {
+                    rangeControl.classList.add('active-control');
+                    countControl.classList.remove('active-control');
+                }
+            }
+            
+            // 监听控制类型的变化
+            controlTypeRadios.forEach(radio => {
+                radio.addEventListener('change', initControlTypes);
+            });
+            
+            // 表达式校验函数
+            function validateExpression() {
+                const expr = relation.value.trim();
+                
+                // 清空之前的状态
+                expressionError.style.display = 'none';
+                validIcon.style.display = 'none';
+                errorIcon.style.display = 'none';
+                
+                if (expr === '') {
+                    expressionIsValid = false;
+                    return;
+                }
+                
+                try {
+                    // 处理空格，替换成标准格式
+                    const cleanedExpr = expr.replace(/\s+/g, '');
+                    const func = createSequenceFunction(cleanedExpr);
+                    // 用几个不同的n值进行测试
+                    const testValues = [1, 2, 5, 10];
+                    for (const n of testValues) {
+                        const result = func(n);
+                        if (typeof result !== 'number' || isNaN(result)) {
+                            throw new Error('表达式计算结果不是有效的数字');
+                        }
+                    }
+                    
+                    // 表达式有效
+                    expressionIsValid = true;
+                    validIcon.style.display = 'block';
+                    expressionError.style.display = 'none';
+                } catch (e) {
+                    // 表达式无效
+                    expressionIsValid = false;
+                    errorIcon.style.display = 'block';
+                    expressionError.textContent = `错误: ${e.message}`;
+                    expressionError.style.display = 'block';
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            // 创建序列计算函数
+            function createSequenceFunction(expr) {
+                try {
+                    return function(n) {
+                        // 替换表达式中的n为实际值
+                        const safeExpr = expr.replace(/n/g, `(${n})`);
+                        return eval(safeExpr);
+                    };
+                } catch (e) {
+                    throw new Error("无效的关系表达式");
+                }
+            }
+
+            // 生成序列函数
+            function generateSequence() {
+                if (!validateExpression()) {
+                    sequenceInfo.textContent = '请修正表达式错误';
+                    sequenceOutput.textContent = '表达式有错误，请根据提示修改';
+                    return;
+                }
+                
+                // 获取输入值
+                let current = parseFloat(startValue.value);
+                const expr = relation.value.trim();
+                const controlType = document.querySelector('input[name="controlType"]:checked').value;
+                const speed = parseInt(animationSpeed.value);
+                
+                // 验证输入
+                if (isNaN(current)) {
+                    sequenceInfo.textContent = '起始值必须是数字';
+                    sequenceOutput.textContent = '请为起始值输入有效的数字';
+                    return;
+                }
+                
+                // 获取序列长度参数
+                let length = 0;
+                let maxVal = 0;
+                let terminationCondition = "";
+                
+                if (controlType === 'count') {
+                    length = parseInt(countValue.value);
+                    if (isNaN(length) || length < 1 || length > 200) {
+                        sequenceInfo.textContent = '序列项数应在1-200之间';
+                        sequenceOutput.textContent = '请为序列项数输入有效的数字（1-200）';
+                        return;
+                    }
+                    terminationCondition = `按次数生成，共 ${length} 项`;
+                } else {
+                    maxVal = parseFloat(maxValue.value);
+                    if (isNaN(maxVal) || maxVal <= 0) {
+                        sequenceInfo.textContent = '最大值必须是正数';
+                        sequenceOutput.textContent = '请为最大值输入有效的正数';
+                        return;
+                    }
+                    terminationCondition = `按范围生成，最大值 ≤ ${maxVal}`;
+                }
+                
+                // 准备序列显示
+                sequenceOutput.textContent = '';
+                sequenceInfo.textContent = "生成序列中...";
+                
+                // 准备序列数组
+                const sequence = [current];
+                
+                // 序列生成函数
+                const func = createSequenceFunction(expr);
+                
+                // 检查按范围控制时起始值是否已超出范围
+                if (controlType === 'range' && Math.abs(current) > maxVal) {
+                    sequenceInfo.textContent = '起始值已超出范围';
+                    showSequence(sequence);
+                    return;
+                }
+                
+                // 计数器
+                let counter = 1;
+                
+                // 递归函数用于逐步生成序列
+                function nextStep() {
+                    try {
+                        // 计算新值
+                        const next = func(current);
+                        
+                        // 检查按范围控制的情况
+                        if (controlType === 'range' && Math.abs(next) > maxVal) {
+                            sequenceInfo.textContent = `已生成 ${sequence.length} 项序列（达到上限 ${maxVal}）`;
+                            showSequence(sequence);
+                            return;
+                        }
+                        
+                        // 添加新值到序列
+                        sequence.push(next);
+                        current = next;
+                        
+                        // 更新显示
+                        showSequence(sequence);
+                        
+                        // 检查是否达到按次数控制的上限
+                        if (controlType === 'count' && sequence.length >= length) {
+                            sequenceInfo.textContent = `已生成 ${length} 项序列`;
+                            return;
+                        }
+                        
+                        // 检查安全上限（最大200项）
+                        if (sequence.length >= 200) {
+                            sequenceInfo.textContent = `已生成200项序列（达到安全上限）`;
+                            return;
+                        }
+                        
+                        // 继续下一步
+                        counter++;
+                        setTimeout(nextStep, speed);
+                    } catch (e) {
+                        sequenceInfo.textContent = `计算错误: ${e.message}`;
+                        sequenceOutput.textContent = `计算错误: ${e.message}`;
+                    }
+                }
+                
+                // 显示第一步
+                showSequence(sequence);
+                
+                // 开始生成序列
+                if ((controlType === 'count' && length > 1) || 
+                    (controlType === 'range' && Math.abs(current) <= maxVal)) {
+                    setTimeout(nextStep, speed);
+                } else {
+                    sequenceInfo.textContent = controlType === 'count' ? 
+                        `已生成单值序列` : 
+                        `起始值在范围内，但未生成新项`;
+                }
+            }
+            
+            // 显示序列
+            function showSequence(sequence) {
+                // 格式化序列为逗号分隔
+                const formatted = sequence.map((num, index) => {
+                    const val = Number.isInteger(num) ? num : num.toFixed(4);
+                    return `<span class="seq-value" style="${index === sequence.length-1 ? 'font-weight:bold;color:#e74c3c;' : ''}">${val}</span>`;
+                }).join(', ');
+                
+                sequenceOutput.innerHTML = formatted;
+            }
+            
+            // 重置函数
+            function resetForm() {
+                startValue.value = "1";
+                relation.value = "";
+                countValue.value = "100";
+                maxValue.value = "100";
+                animationSpeed.value = "300";
+                sequenceOutput.innerHTML = "序列将在这里显示...";
+                sequenceInfo.textContent = "等待生成序列";
+                
+                // 重置验证状态
+                expressionIsValid = false;
+                expressionError.style.display = 'none';
+                validIcon.style.display = 'none';
+                errorIcon.style.display = 'none';
+                
+                initControlTypes();
+            }
+            
+            // 添加事件监听
+            generateBtn.addEventListener('click', generateSequence);
+            resetBtn.addEventListener('click', resetForm);
+            relation.addEventListener('input', validateExpression);
+            
+            // 初始化
+            initControlTypes();
+        });
+    </script>
+</body>
+</html>

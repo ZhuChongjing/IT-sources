@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜数游戏</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px 12px;
+            margin: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #feedback {
+            margin: 15px 0;
+            font-size: 18px;
+            min-height: 24px;
+            color: #333;
+        }
+        #count {
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .range-inputs {
+            margin-bottom: 15px;
+        }
+        #guessHistory {
+            margin: 20px auto;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: white;
+        }
+        .history-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        #restartBtn {
+            background-color: #f44336;
+            margin-top: 10px;
+        }
+        #restartBtn:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>猜数游戏</h1>
+        
+        <div class="range-inputs">
+            <label for="minRange">最小值:</label>
+            <input type="number" id="minRange" value="1" min="-999999" max="999999">
+            
+            <label for="maxRange">最大值:</label>
+            <input type="number" id="maxRange" value="100" min="-999999" max="999999">
+            
+            <button id="generateBtn">生成随机数</button>
+        </div>
+        
+        <div id="gameArea" style="display: none;">
+            <p>我已经想好了一个 <span id="rangeDisplay"></span> 之间的整数</p>
+            
+            <input type="number" id="guessInput" placeholder="输入你的猜测">
+            <button id="compareBtn">比较</button>
+            <button id="restartBtn">重新开始</button>
+            
+            <div id="feedback"></div>
+            <p>你已经猜了 <span id="count">0</span> 次</p>
+            
+            <h3>猜测记录</h3>
+            <div id="guessHistory"></div>
+        </div>
+    </div>
+
+    <script>
+        let targetNumber = 0;
+        let guessCount = 0;
+        let minRange = 1;
+        let maxRange = 100;
+        let guessHistory = [];
+        
+        const generateBtn = document.getElementById('generateBtn');
+        const compareBtn = document.getElementById('compareBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const minRangeInput = document.getElementById('minRange');
+        const maxRangeInput = document.getElementById('maxRange');
+        const guessInput = document.getElementById('guessInput');
+        const feedback = document.getElementById('feedback');
+        const countDisplay = document.getElementById('count');
+        const gameArea = document.getElementById('gameArea');
+        const rangeDisplay = document.getElementById('rangeDisplay');
+        const guessHistoryDiv = document.getElementById('guessHistory');
+        
+        // 生成随机数
+        generateBtn.addEventListener('click', function() {
+            startNewGame();
+        });
+        
+        // 比较猜测
+        compareBtn.addEventListener('click', function() {
+            makeGuess();
+        });
+        
+        // 重新开始游戏
+        restartBtn.addEventListener('click', function() {
+            startNewGame();
+        });
+        
+        // 按回车键也可以触发比较
+        guessInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                makeGuess();
+            }
+        });
+        
+        function startNewGame() {
+            minRange = parseInt(minRangeInput.value);
+            maxRange = parseInt(maxRangeInput.value);
+            
+            // 验证输入范围
+            if (minRange >= maxRange) {
+                feedback.textContent = "最大值必须大于最小值！";
+                feedback.style.color = "#f44336";
+                return;
+            }
+            
+            // 生成随机数
+            targetNumber = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
+            guessCount = 0;
+            guessHistory = [];
+            countDisplay.textContent = guessCount;
+            feedback.textContent = "";
+            feedback.style.color = "#333";
+            guessInput.value = "";
+            guessHistoryDiv.innerHTML = "";
+            compareBtn.disabled = false;
+            
+            // 显示游戏区域
+            gameArea.style.display = "block";
+            rangeDisplay.textContent = minRange + " 到 " + maxRange;
+            
+            console.log("目标数字: " + targetNumber); // 调试用，正式版可以删除
+        }
+        
+        function makeGuess() {
+            const userGuess = parseInt(guessInput.value);
+            
+            // 验证输入
+            if (isNaN(userGuess)) {
+                feedback.textContent = "请输入一个有效的数字！";
+                feedback.style.color = "#f44336";
+                return;
+            }
+            
+            if (userGuess < minRange || userGuess > maxRange) {
+                feedback.textContent = `请输入 ${minRange} 到 ${maxRange} 之间的数字！`;
+                feedback.style.color = "#f44336";
+                return;
+            }
+            
+            // 增加猜测次数
+            guessCount++;
+            countDisplay.textContent = guessCount;
+            
+            // 记录猜测历史
+            guessHistory.push(userGuess);
+            updateGuessHistory();
+            
+            // 比较猜测
+            if (userGuess < targetNumber) {
+                feedback.textContent = "太小了！再试一次。";
+                feedback.style.color = "#2196F3";
+            } else if (userGuess > targetNumber) {
+                feedback.textContent = "太大了！再试一次。";
+                feedback.style.color = "#2196F3";
+            } else {
+                feedback.textContent = `恭喜你！猜对了！数字是 ${targetNumber}。`;
+                feedback.style.color = "#4CAF50";
+                compareBtn.disabled = true;
+            }
+            
+            // 清空输入框并聚焦
+            guessInput.value = "";
+            guessInput.focus();
+        }
+        
+        function updateGuessHistory() {
+            guessHistoryDiv.innerHTML = "";
+            
+            guessHistory.forEach((guess, index) => {
+                const guessItem = document.createElement("div");
+                guessItem.className = "history-item";
+                
+                const result = guess === targetNumber ? "✓" : 
+                              guess < targetNumber ? "↑" : "↓";
+                
+                guessItem.textContent = `第 ${index + 1} 次: ${guess} (${result})`;
+                
+                if (guess === targetNumber) {
+                    guessItem.style.color = "#4CAF50";
+                    guessItem.style.fontWeight = "bold";
+                }
+                
+                guessHistoryDiv.appendChild(guessItem);
+            });
+            
+            // 滚动到底部
+            guessHistoryDiv.scrollTop = guessHistoryDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>

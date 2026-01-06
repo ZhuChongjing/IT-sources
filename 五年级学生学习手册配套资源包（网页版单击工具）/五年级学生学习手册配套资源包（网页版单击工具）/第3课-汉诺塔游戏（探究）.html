@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汉诺塔游戏 | 最小盘子轨迹</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 30px 20px 80px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(5px);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            color: #FFF;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            border-radius: 2px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 20px 0;
+        }
+        
+        .moves-counter {
+            font-size: 1.4rem;
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            min-width: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .message {
+            font-size: 1.4rem;
+            min-height: 1.8rem;
+            margin: 15px 0;
+            color: #FFD700;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .game-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        .tower {
+            width: 200px;
+            height: 320px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+            cursor: pointer;
+            padding-bottom: 20px;
+        }
+        
+        .tower::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 14px;
+            height: 270px;
+            background: linear-gradient(to right, #8B4513, #5d2f0e);
+            border-radius: 7px;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        
+        .tower::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            width: 180px;
+            height: 15px;
+            background: linear-gradient(to top, #5d2f0e, #8B4513);
+            border-radius: 8px;
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        
+        .tower-label {
+            position: absolute;
+            bottom: -50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            z-index: 10;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .disk {
+            height: 28px;
+            margin: 4px 0;
+            border-radius: 14px;
+            z-index: 2;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px auto;
+            max-width: 800px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 26px;
+            margin: 5px;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 130px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .path-container {
+            max-width: 900px;
+            margin: 40px auto 0;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(8px);
+            display: none; /* 默认隐藏轨迹区域 */
+        }
+        
+        .path-title {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .path-title::before, .path-title::after {
+            content: "";
+            flex: 1;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #FFD700, transparent);
+            margin: 0 15px;
+        }
+        
+        .path-display {
+            min-height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 1.8rem;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(3px);
+        }
+        
+        .path-step {
+            background: linear-gradient(45deg, #ff7e5f, #feb47b);
+            padding: 10px 20px;
+            border-radius: 10px;
+            min-width: 50px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .min-disk {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #ff9999, #ff4d4d);
+            border-radius: 50%;
+            top: -15px;
+            right: -10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+        
+        .arrow {
+            font-size: 2rem;
+            color: #ffd700;
+            animation: bounce 1s infinite;
+        }
+        
+        .selected {
+            transform: translateY(-10px);
+            box-shadow: 0 0 25px #0ff;
+            animation: glow 1.5s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 15px #0ff; }
+            to { box-shadow: 0 0 30px #0ff, 0 0 40px #7ff; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+        
+        .instructions {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #ffd700;
+            text-align: center;
+            font-size: 1.4rem;
+        }
+        
+        .instructions ul {
+            padding-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background: linear-gradient(transparent 70%, #ffd700 70%);
+            padding: 0 4px;
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                gap: 20px;
+            }
+            
+            .tower {
+                width: 120px;
+                height: 260px;
+            }
+            
+            .tower::before {
+                height: 220px;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+            
+            .path-display {
+                font-size: 1.4rem;
+                gap: 10px;
+            }
+            
+            .path-step {
+                padding: 8px 15px;
+                min-width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>汉诺塔游戏</h1>
+        <p>挑战你的逻辑思维！移动所有盘子到右侧柱子</p>
+    </div>
+    
+    <div class="game-info">
+        <div class="moves-counter">
+            <span>移动次数:</span>
+            <span id="moves">0</span>
+        </div>
+    </div>
+    
+    <div class="message" id="message"></div>
+    
+    <div class="game-container">
+        <div class="tower" id="tower1" onclick="selectTower(1)">
+            <div class="tower-label">柱子 #1</div>
+        </div>
+        <div class="tower" id="tower2" onclick="selectTower(2)">
+            <div class="tower-label">柱子 #2</div>
+        </div>
+        <div class="tower" id="tower3" onclick="selectTower(3)">
+            <div class="tower-label">柱子 #3</div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button onclick="resetGame(3)">3层</button>
+        <button onclick="resetGame(4)">4层</button>
+        <button onclick="resetGame(5)">5层</button>
+        <button onclick="resetGame(6)">6层</button>
+        <button onclick="resetGame(7)">7层</button>
+        <button id="showPathBtn" onclick="toggleMinDiskPath()">显示/隐藏最小盘子轨迹</button>
+    </div>
+    
+    <div class="instructions">
+        <h3>游戏说明</h3>
+        <ul>
+            <li>目标：将所有盘子从第一个柱子移动到第三个柱子</li>
+            <li>规则：一次只能移动一个盘子，并且大盘子不能放在小盘子上面</li>
+            <li>操作：点击选择要移动的盘子，再点击目标柱子放置</li>
+            <li>小技巧：注意观察最小盘子（红色标记）的移动轨迹</li>
+            <li>使用<span class="highlight">"显示/隐藏最小盘子轨迹"</span>按钮可查看最小盘子的移动路径</li>
+        </ul>
+    </div>
+    
+    <div class="path-container" id="pathContainer">
+        <div class="path-title">最小盘子移动轨迹</div>
+        <div class="path-display" id="pathDisplay">
+            <div>点击上方按钮显示最小盘子移动轨迹</div>
+        </div>
+    </div>
+    
+    <footer>
+        汉诺塔游戏 &copy; 2023 | 探索递归算法的奇妙世界
+    </footer>
+
+    <script>
+        let towers = [[], [], []];
+        let selectedTower = null;
+        let moves = 0;
+        const diskColors = ['#FF5252', '#FF4081', '#E040FB', '#7C4DFF', '#536DFE', '#448AFF', '#40C4FF'];
+        let minDiskPath = [1]; // 记录最小盘子（1号）的位置历史
+        let gameActive = true;
+        
+        function resetGame(disks) {
+            towers = [[], [], []];
+            selectedTower = null;
+            moves = 0;
+            minDiskPath = [1];
+            gameActive = true;
+            
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('message').textContent = '';
+            clearPathDisplay();
+            hidePathContainer();
+            
+            // 创建盘子
+            for (let i = disks; i > 0; i--) {
+                towers[0].push(i);
+            }
+            
+            renderTowers();
+            
+            // 初始高亮显示最小盘子
+            highlightMinDisk();
+        }
+        
+        function renderTowers() {
+            for (let i = 1; i <= 3; i++) {
+                const towerElement = document.getElementById(`tower${i}`);
+                towerElement.innerHTML = '';
+                towerElement.appendChild(document.createElement('div'));
+                towerElement.appendChild(document.createElement('div'));
+                
+                const towerLabel = document.createElement('div');
+                towerLabel.className = 'tower-label';
+                towerLabel.textContent = `柱子 #${i}`;
+                towerElement.appendChild(towerLabel);
+                
+                // 移除选中状态
+                towerElement.classList.remove('selected');
+                
+                // 添加盘子
+                towers[i-1].forEach(diskSize => {
+                    const disk = document.createElement('div');
+                    disk.className = 'disk';
+                    disk.style.width = `${diskSize * 25 + 50}px`;
+                    disk.style.backgroundColor = diskColors[diskSize - 1];
+                    
+                    // 添加盘子上的标签
+                    const diskLabel = document.createElement('div');
+                    diskLabel.textContent = diskSize;
+                    disk.appendChild(diskLabel);
+                    
+                    // 标记最小盘子
+                    if (diskSize === 1) {
+                        const minMarker = document.createElement('div');
+                        minMarker.className = 'min-disk';
+                        minMarker.textContent = '小';
+                        disk.appendChild(minMarker);
+                    }
+                    
+                    towerElement.appendChild(disk);
+                });
+            }
+        }
+        
+        function selectTower(towerNum) {
+            if (!gameActive) return;
+            
+            const towerIndex = towerNum - 1;
+            
+            if (selectedTower === null) {
+                // 选择第一个柱子
+                if (towers[towerIndex].length > 0) {
+                    selectedTower = towerIndex;
+                    highlightTower(towerNum, true);
+                }
+            } else {
+                // 选择第二个柱子进行移动
+                if (selectedTower === towerIndex) {
+                    // 取消选择
+                    highlightTower(towerNum, false);
+                    selectedTower = null;
+                } else {
+                    // 尝试移动
+                    if (isValidMove(selectedTower, towerIndex)) {
+                        moveDisk(selectedTower, towerIndex);
+                    } else {
+                        document.getElementById('message').textContent = '无效移动！大盘不能放在小盘上';
+                        setTimeout(() => {
+                            document.getElementById('message').textContent = '';
+                        }, 2000);
+                    }
+                    highlightTower(selectedTower + 1, false);
+                    selectedTower = null;
+                }
+            }
+        }
+        
+        function highlightTower(towerNum, highlight) {
+            const tower = document.getElementById(`tower${towerNum}`);
+            if (highlight) {
+                tower.classList.add('selected');
+            } else {
+                tower.classList.remove('selected');
+            }
+        }
+        
+        function highlightMinDisk() {
+            // 清除所有柱子的选中状态
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`tower${i}`).classList.remove('selected');
+            }
+            
+            // 高亮显示当前最小盘子所在的柱子
+            if (minDiskPath.length > 0) {
+                const currentPosition = minDiskPath[minDiskPath.length - 1];
+                document.getElementById(`tower${currentPosition}`).classList.add('selected');
+            }
+        }
+        
+        function isValidMove(from, to) {
+            if (towers[from].length === 0) return false;
+            
+            const diskToMove = towers[from][towers[from].length - 1];
+            
+            if (towers[to].length === 0) return true;
+            
+            const topDiskOnTarget = towers[to][towers[to].length - 1];
+            
+            return diskToMove < topDiskOnTarget;
+        }
+        
+        function moveDisk(from, to) {
+            const disk = towers[from].pop();
+            towers[to].push(disk);
+            moves++;
+            
+            // 记录最小盘子的移动轨迹
+            if (disk === 1) {
+                minDiskPath.push(to + 1); // 柱子索引+1 = 柱子编号
+                highlightMinDisk();
+            }
+            
+            document.getElementById('moves').textContent = moves;
+            renderTowers();
+            
+            // 检查是否获胜
+            if (towers[1].length === 0 && towers[2].length === 0 && towers[0].length === 0) {
+                gameActive = false;
+                document.getElementById('message').textContent = `恭喜！你赢了！总共用了 ${moves} 步。`;
+            } else if (towers[0].length === 0 && towers[1].length === 0) {
+                gameActive = false;
+                document.getElementById('message').textContent = `恭喜！你赢了！总共用了 ${moves} 步。`;
+            }
+        }
+        
+        function toggleMinDiskPath() {
+            const pathContainer = document.getElementById('pathContainer');
+            if (pathContainer.style.display === 'block') {
+                hidePathContainer();
+            } else {
+                showMinDiskPath();
+                pathContainer.style.display = 'block';
+            }
+        }
+        
+        function showMinDiskPath() {
+            const pathDisplay = document.getElementById('pathDisplay');
+            pathDisplay.innerHTML = '';
+            
+            if (minDiskPath.length === 0) {
+                pathDisplay.textContent = '最小盘子尚未移动';
+                return;
+            }
+            
+            minDiskPath.forEach((position, index) => {
+                const step = document.createElement('div');
+                step.className = 'path-step';
+                step.textContent = position;
+                
+                // 当前最新位置添加动画
+                if (index === minDiskPath.length - 1) {
+                    step.classList.add('current');
+                }
+                
+                pathDisplay.appendChild(step);
+                
+                // 添加箭头（除了最后一个步骤）
+                if (index < minDiskPath.length - 1) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'arrow';
+                    arrow.textContent = '→';
+                    pathDisplay.appendChild(arrow);
+                }
+            });
+            
+            // 添加路径描述
+            const pathDescription = document.createElement('div');
+            pathDescription.style.flexBasis = '100%';
+            pathDescription.style.marginTop = '15px';
+            pathDescription.style.fontSize = '1.2rem';
+            pathDescription.textContent = `小盘子共移动了 ${minDiskPath.length - 1} 次`;
+            pathDisplay.appendChild(pathDescription);
+        }
+        
+        function clearPathDisplay() {
+            const pathDisplay = document.getElementById('pathDisplay');
+            pathDisplay.innerHTML = '<div>点击上方按钮显示最小盘子移动轨迹</div>';
+        }
+        
+        function hidePathContainer() {
+            const pathContainer = document.getElementById('pathContainer');
+            pathContainer.style.display = 'none';
+        }
+        
+        // 初始化游戏
+        resetGame(3);
+    </script>
+</body>
+</html>

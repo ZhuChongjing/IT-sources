@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闰年判断器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        input {
+            padding: 8px;
+            width: 100px;
+            margin-right: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .year-header {
+            background-color: #e6f7ff;
+        }
+        /* 高亮闰年条件中的√单元格 */
+        .condition-true {
+            background-color: #fff9c4; /* 浅黄色 */
+        }
+        /* 高亮闰年结果单元格 */
+        .leap-year-result {
+            background-color: #c8e6c9; /* 浅绿色 */
+        }
+    </style>
+</head>
+<body>
+    <h1>闰年判断器</h1>
+    <div>
+        <input type="number" id="year" placeholder="输入年份">
+        <button onclick="addYearColumn()">添加年份</button>
+        <button onclick="checkAllYears()">判断所有年份</button>
+    </div>
+    <div id="result"></div>
+
+    <script>
+        let years = []; // 存储所有输入的年份
+
+        function addYearColumn() {
+            const yearInput = document.getElementById('year');
+            const year = yearInput.value.trim();
+            
+            if (!year) {
+                alert('请输入年份');
+                return;
+            }
+            
+            const yearNum = parseInt(year);
+            if (years.includes(yearNum)) {
+                alert('该年份已存在');
+                return;
+            }
+            
+            years.push(yearNum);
+            yearInput.value = '';
+            renderTable();
+        }
+
+        function checkAllYears() {
+            // 清除所有旧的高亮
+            document.querySelectorAll('.condition-true, .leap-year-result').forEach(cell => {
+                cell.classList.remove('condition-true', 'leap-year-result');
+            });
+
+            // 遍历所有年份，检查条件并高亮
+            years.forEach(year => {
+                const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+                const by4 = year % 4 === 0 ? '√' : '×';
+                const by100 = year % 100 === 0 ? '√' : '×';
+                const by400 = year % 400 === 0 ? '√' : '×';
+
+                // 找到所有条件单元格
+                const cells = {
+                    by4: document.querySelector(`td[data-year="${year}"][data-condition="by4"]`),
+                    by100: document.querySelector(`td[data-year="${year}"][data-condition="by100"]`),
+                    by400: document.querySelector(`td[data-year="${year}"][data-condition="by400"]`),
+                    leapResult: document.querySelector(`td[data-year="${year}"][data-condition="leap"]`)
+                };
+
+                // 如果是闰年，高亮所有√的条件单元格和结果
+                if (isLeapYear) {
+                    if (by4 === '√') cells.by4.classList.add('condition-true');
+                    if (by100 === '√') cells.by100.classList.add('condition-true');
+                    if (by400 === '√') cells.by400.classList.add('condition-true');
+                    cells.leapResult.classList.add('leap-year-result');
+                }
+            });
+        }
+
+        function renderTable() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+            
+            if (years.length === 0) {
+                resultDiv.innerHTML = '<p>请先添加年份</p>';
+                return;
+            }
+            
+            // 创建表格
+            let tableHTML = `
+                <table>
+                    <tr>
+                        <th>判断条件</th>
+                        ${years.map(year => `<th class="year-header">${year}年</th>`).join('')}
+                    </tr>
+                    <tr>
+                        <td>能被4整除</td>
+                        ${years.map(year => `<td data-year="${year}" data-condition="by4">${year % 4 === 0 ? '√' : '×'}</td>`).join('')}
+                    </tr>
+                    <tr>
+                        <td>能被100整除</td>
+                        ${years.map(year => `<td data-year="${year}" data-condition="by100">${year % 100 === 0 ? '√' : '×'}</td>`).join('')}
+                    </tr>
+                    <tr>
+                        <td>能被400整除</td>
+                        ${years.map(year => `<td data-year="${year}" data-condition="by400">${year % 400 === 0 ? '√' : '×'}</td>`).join('')}
+                    </tr>
+                    <tr>
+                        <td>是否是闰年</td>
+                        ${years.map(year => `<td data-year="${year}" data-condition="leap">${(year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? '√' : '×'}</td>`).join('')}
+                    </tr>
+                </table>
+            `;
+            
+            resultDiv.innerHTML = tableHTML;
+        }
+    </script>
+</body>
+</html>

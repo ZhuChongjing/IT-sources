@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分支结构实践：购票案例</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .conditions-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .flowchart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px 40px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 500px;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #182848;
+            border-bottom: 2px solid #4b6cb7;
+            padding-bottom: 10px;
+        }
+        
+        .condition-card {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            cursor: grab;
+            border: 2px dashed #2196f3;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 1.2rem;
+        }
+        
+        .condition-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .branch {
+            width: 80%;
+            background: #f0f5ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #4b6cb7;
+            min-height: 100px;
+        }
+        
+        .if-branch {
+            border-top: 5px solid #4CAF50;
+        }
+        
+        .else-branch {
+            border-top: 5px solid #f44336;
+        }
+        
+        .branch-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .if-branch .branch-title {
+            color: #4CAF50;
+        }
+        
+        .else-branch .branch-title {
+            color: #f44336;
+        }
+        
+        .result-box {
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #4CAF50;
+            min-height: 100px;
+        }
+        
+        .result-box h3 {
+            color: #2e7d32;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .story-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        .story-box {
+            background: #fffde7;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .dialogue {
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .zhi {
+            background: #e3f2fd;
+            margin-left: 50px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .clerk {
+            background: #ffebee;
+            margin-right: 50px;
+            border-right: 4px solid #f44336;
+        }
+        
+        .highlight {
+            background: #ffecb3;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        
+        .code-snippet {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-family: monospace;
+            border-left: 4px solid #4b6cb7;
+        }
+        
+        @media (max-width: 992px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .over {
+            background-color: #ffecb3;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+        
+        .failure {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        
+        .summary {
+            background: linear-gradient(to right, #4CAF50, #2e7d32);
+            color: white;
+            font-size: 1.4rem;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            text-align: center;
+            padding: 20px;
+            color: #5a5a5a;
+            font-size: 1.1rem;
+        }
+        
+        .reset-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .reset-btn:hover {
+            background: #e64a19;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>分支结构实践：购票案例</h1>
+            <p class="subtitle">通过拖放操作理解条件判断逻辑</p>
+        </header>
+        
+        <div class="instructions">
+            <p>拖动左侧的身高卡片到正确的分支区域（<span class="highlight">小于120厘米</span>或<span class="highlight">大于等于120厘米</span>）</p>
+            <p>当所有卡片放置正确后，系统将自动计算最终票价</p>
+        </div>
+        
+        <div class="app-container">
+            <div class="conditions-container">
+                <h2 class="section-title">身高条件</h2>
+                <div class="condition-card" draggable="true" data-height="116">116厘米（妹妹）</div>
+                <div class="condition-card" draggable="true" data-height="138">138厘米（小智）</div>
+            </div>
+            
+            <div class="flowchart-container">
+                <h2 class="section-title">分支结构</h2>
+                
+                <div class="branch if-branch" id="if-branch">
+                    <div class="branch-title">小于120厘米</div>
+                    <div class="drop-zone" id="if-zone">
+                        <p style="text-align: center; margin-top: 30px; color: #777;">请拖放身高卡片到此处</p>
+                    </div>
+                </div>
+                
+                <div class="branch else-branch" id="else-branch">
+                    <div class="branch-title">大于等于120厘米</div>
+                    <div class="drop-zone" id="else-zone">
+                        <p style="text-align: center; margin-top: 30px; color: #777;">请拖放身高卡片到此处</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results-container">
+                <h2 class="section-title">计算结果</h2>
+                <div class="result-box" id="sister-result">
+                    <h3>妹妹的购票信息</h3>
+                    <div>等待拖放操作...</div>
+                </div>
+                <div class="result-box" id="zhi-result">
+                    <h3>小智的购票信息</h3>
+                    <div>等待拖放操作...</div>
+                </div>
+                <div class="summary" id="total-result">
+                    总价：等待计算...
+                </div>
+            </div>
+        </div>
+        
+        <div class="story-container">
+            <h2 class="section-title">案例背景</h2>
+            <div class="story-box">
+                <div class="dialogue zhi">
+                    <strong>小智</strong>说：“我要买两张票，我和我的妹妹。”
+                </div>
+                
+                <div class="dialogue clerk">
+                    <strong>售票员</strong>问：“你们的身高分别是多少？”
+                </div>
+                
+                <div class="dialogue zhi">
+                    <strong>小智</strong>回答：“我身高138厘米，我妹妹身高116厘米。”
+                </div>
+                
+                <div class="dialogue clerk">
+                    <strong>售票员</strong>告诉小智：“你妹妹身高小于120厘米，可以购买半价票，票价是5元。你身高超过120厘米，需要购买全价票，票价是10元。一共是15元。”
+                </div>
+                
+                <div class="code-snippet">
+                    // 伪代码示例：分支结构的逻辑<br>
+                    if (身高 &lt; 120厘米) {<br>
+                    &nbsp;&nbsp;// 半价票：5元<br>
+                    } else {<br>
+                    &nbsp;&nbsp;// 全价票：10元<br>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <button class="reset-btn" onclick="resetGame()">重置游戏</button>
+    </div>
+    
+    <script>
+        // 初始化变量
+        let sisterResultUpdated = false;
+        let zhiResultUpdated = false;
+        
+        // 设置拖放事件监听
+        document.querySelectorAll('.condition-card').forEach(card => {
+            card.addEventListener('dragstart', dragStart);
+        });
+        
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', dragOver);
+            zone.addEventListener('dragenter', dragEnter);
+            zone.addEventListener('dragleave', dragLeave);
+            zone.addEventListener('drop', dragDrop);
+        });
+        
+        // 拖放函数
+        function dragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.height);
+        }
+        
+        function dragOver(e) {
+            e.preventDefault();
+        }
+        
+        function dragEnter(e) {
+            e.preventDefault();
+            this.classList.add('over');
+        }
+        
+        function dragLeave() {
+            this.classList.remove('over');
+        }
+        
+        function dragDrop(e) {
+            e.preventDefault();
+            this.classList.remove('over');
+            
+            const height = e.dataTransfer.getData('text/plain');
+            const isIfZone = this.id === 'if-zone';
+            
+            // 检查拖放是否正确
+            let isCorrect = false;
+            if (height === "116" && isIfZone) {
+                isCorrect = true;
+            } else if (height === "138" && !isIfZone) {
+                isCorrect = true;
+            }
+            
+            // 更新UI
+            this.innerHTML = `
+                <div class="condition-card ${isCorrect ? 'success' : 'failure'}">
+                    ${height}厘米 - ${height === "116" ? "妹妹" : "小智"}
+                </div>
+            `;
+            
+            // 更新结果区域
+            if (height === "116") {
+                document.getElementById('sister-result').innerHTML = `
+                    <h3>妹妹的购票信息</h3>
+                    <div class="result-item">
+                        <span>身高：</span>
+                        <span>${height}厘米</span>
+                    </div>
+                    <div class="result-item">
+                        <span>票价类型：</span>
+                        <span>${isCorrect ? '半价票（身高＜120cm）' : '票型未知'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span>票价：</span>
+                        <span>${isCorrect ? '5元' : '待计算'}</span>
+                    </div>
+                `;
+                sisterResultUpdated = true;
+            } else {
+                document.getElementById('zhi-result').innerHTML = `
+                    <h3>小智的购票信息</h3>
+                    <div class="result-item">
+                        <span>身高：</span>
+                        <span>${height}厘米</span>
+                    </div>
+                    <div class="result-item">
+                        <span>票价类型：</span>
+                        <span>${isCorrect ? '全价票（身高≥120cm）' : '票型未知'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span>票价：</span>
+                        <span>${isCorrect ? '10元' : '待计算'}</span>
+                    </div>
+                `;
+                zhiResultUpdated = true;
+            }
+            
+            // 如果两个结果都已更新，计算总价
+            if (sisterResultUpdated && zhiResultUpdated) {
+                const ifZone = document.getElementById('if-zone');
+                const elseZone = document.getElementById('else-zone');
+                
+                // 检查两个条件是否都放置正确
+                if (ifZone.querySelector('.success') && elseZone.querySelector('.success')) {
+                    document.getElementById('total-result').innerHTML = `
+                        总价：15元<br>
+                        <small>(5元半价票 + 10元全价票)</small>
+                    `;
+                } else {
+                    document.getElementById('total-result').innerHTML = `
+                        请检查拖放位置是否正确
+                    `;
+                }
+            }
+        }
+        
+        // 重置游戏函数
+        function resetGame() {
+            // 重置条件卡片
+            document.querySelector('.conditions-container').innerHTML = `
+                <h2 class="section-title">身高条件</h2>
+                <div class="condition-card" draggable="true" data-height="116">116厘米（妹妹）</div>
+                <div class="condition-card" draggable="true" data-height="138">138厘米（小智）</div>
+            `;
+            
+            // 重置分支区域
+            document.getElementById('if-zone').innerHTML = `
+                <p style="text-align: center; margin-top: 30px; color: #777;">请拖放身高卡片到此处</p>
+            `;
+            document.getElementById('else-zone').innerHTML = `
+                <p style="text-align: center; margin-top: 30px; color: #777;">请拖放身高卡片到此处</p>
+            `;
+            
+            // 重置结果区域
+            document.getElementById('sister-result').innerHTML = `
+                <h3>妹妹的购票信息</h3>
+                <div>等待拖放操作...</div>
+            `;
+            document.getElementById('zhi-result').innerHTML = `
+                <h3>小智的购票信息</h3>
+                <div>等待拖放操作...</div>
+            `;
+            document.getElementById('total-result').innerHTML = `
+                总价：等待计算...
+            `;
+            
+            // 重新绑定拖放事件
+            document.querySelectorAll('.condition-card').forEach(card => {
+                card.addEventListener('dragstart', dragStart);
+            });
+            
+            // 重置变量
+            sisterResultUpdated = false;
+            zhiResultUpdated = false;
+        }
+    </script>
+</body>
+</html>
